@@ -1,0 +1,33 @@
+@RestController
+@RequestMapping("/files")
+class FileController(
+    @Value("\${storage.root}") private val root: String,
+) {
+    private val log = LoggerFactory.getLogger(FileController::class.java)
+
+    @GetMapping
+    fun download(@RequestParam name: String): ResponseEntity<ByteArray> {
+        val file = File(root, name)
+        if (!file.isFile) return ResponseEntity.notFound().build()
+        return ResponseEntity.ok()
+            .contentType(MediaType.APPLICATION_OCTET_STREAM)
+            .body(file.readBytes())
+    }
+
+    @PostMapping
+    fun upload(@RequestParam file: MultipartFile): ResponseEntity<String> {
+        if (file.isEmpty) return ResponseEntity.badRequest().body("Empty file")
+        val target = File(root, file.originalFilename ?: "upload.bin")
+        val input = file.inputStream
+        val output = FileOutputStream(target)
+        input.copyTo(output)
+        log.info("Stored ${target.name} (${file.size} bytes)")
+        return ResponseEntity.status(HttpStatus.CREATED).body(target.name)
+    }
+
+    @DeleteMapping
+    fun delete(@RequestParam name: String): ResponseEntity<Void> {
+        val deleted = File(root, name).delete()
+        return if (deleted) ResponseEntity.noContent().build() else ResponseEntity.notFound().build()
+    }
+}

@@ -1,0 +1,31 @@
+data class Sku(var code: String, var warehouse: String)
+
+data class StockItem(val sku: Sku, val quantity: Int, val reserved: Int = 0)
+
+class Inventory {
+    private val items = HashMap<Sku, StockItem>()
+
+    fun add(item: StockItem) {
+        items[item.sku] = item
+    }
+
+    fun find(code: String, warehouse: String): StockItem? = items[Sku(code, warehouse)]
+
+    fun available(code: String, warehouse: String): Int =
+        find(code, warehouse)?.quantity ?: 0
+
+    fun reserve(code: String, warehouse: String, amount: Int): Boolean {
+        val item = find(code, warehouse) ?: return false
+        if (item.quantity - item.reserved < amount) return false
+        item.copy(reserved = item.reserved + amount)
+        return true
+    }
+
+    fun relocate(code: String, from: String, to: String) {
+        val item = find(code, from) ?: throw IllegalArgumentException("Unknown SKU $code in $from")
+        item.sku.warehouse = to
+    }
+
+    fun lowStock(threshold: Int): List<StockItem> =
+        items.values.filter { it.quantity - it.reserved < threshold }.sortedBy { it.sku.code }
+}

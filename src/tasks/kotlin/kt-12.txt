@@ -1,0 +1,41 @@
+class OrderEvent(val id: UUID, val orderId: Long, val type: String)
+
+interface OrderEventListener {
+    fun isActive(): Boolean
+    fun onEvent(event: OrderEvent)
+}
+
+@Component
+class OrderEventBus {
+    private val log = LoggerFactory.getLogger(OrderEventBus::class.java)
+    private val listeners = mutableListOf<OrderEventListener>()
+    private var lastEvent: OrderEvent? = null
+
+    fun subscribe(listener: OrderEventListener) {
+        listeners.add(listener)
+    }
+
+    fun publish(event: OrderEvent) {
+        if (event == lastEvent) {
+            log.info("Skipping duplicate event ${event.id}")
+            return
+        }
+        lastEvent = event
+        for (listener in listeners) {
+            if (!listener.isActive()) {
+                listeners.remove(listener)
+                continue
+            }
+            listener.onEvent(event)
+        }
+    }
+}
+
+@Component
+class OrderEventConsumer(private val bus: OrderEventBus, private val mapper: ObjectMapper) {
+
+    @KafkaListener(topics = ["orders"])
+    fun consume(message: String) {
+        bus.publish(mapper.readValue(message, OrderEvent::class.java))
+    }
+}

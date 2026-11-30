@@ -1,0 +1,49 @@
+import { useEffect, useState } from 'react';
+
+interface Order {
+  id: string;
+  amount: number;
+  createdAt: string;
+}
+
+export function SalesDashboard({ from, to }: { from: string; to: string }) {
+  const [orders, setOrders] = useState<Order[]>([]);
+  const [now, setNow] = useState(() => new Date());
+  const filters = { from, to };
+
+  useEffect(() => {
+    const timer = setInterval(() => setNow(new Date()), 1000);
+    return () => clearInterval(timer);
+  }, []);
+
+  useEffect(() => {
+    const params = new URLSearchParams(filters);
+    fetch(`/api/orders?${params}`)
+      .then(res => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.json();
+      })
+      .then(setOrders)
+      .catch(err => console.error('Failed to load orders', err));
+  }, [filters]);
+
+  const sorted = [...orders].sort((a, b) => b.amount - a.amount);
+  const revenue = orders.reduce((sum, o) => sum + o.amount, 0);
+  const average = revenue / orders.length;
+  const top = sorted.slice(0, 5);
+
+  return (
+    <div>
+      <p>Updated {now.toLocaleTimeString()}</p>
+      <p>Revenue: {revenue.toFixed(2)}</p>
+      <p>Average order: {average.toFixed(2)}</p>
+      <ol>
+        {top.map(o => (
+          <li key={o.id}>
+            {o.id}: {o.amount.toFixed(2)}
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+}

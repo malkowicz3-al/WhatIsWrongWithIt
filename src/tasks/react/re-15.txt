@@ -1,0 +1,51 @@
+import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+
+interface Settings {
+  theme: 'light' | 'dark';
+  fontSize: number;
+  language: string;
+}
+
+const defaults: Settings = { theme: 'light', fontSize: 16, language: 'en' };
+
+interface SettingsContextValue {
+  settings: Settings;
+  update: (patch: Partial<Settings>) => void;
+}
+
+const SettingsContext = createContext<SettingsContextValue | null>(null);
+
+export function SettingsProvider({ children }: { children: ReactNode }) {
+  const [settings, setSettings] = useState<Settings>(
+    JSON.parse(localStorage.getItem('settings') ?? 'null') ?? defaults,
+  );
+
+  useEffect(() => {
+    localStorage.setItem('settings', JSON.stringify(settings));
+  }, [settings]);
+
+  function update(patch: Partial<Settings>) {
+    setSettings(patch as Settings);
+  }
+
+  return <SettingsContext.Provider value={{ settings, update }}>{children}</SettingsContext.Provider>;
+}
+
+export function useSettings() {
+  const ctx = useContext(SettingsContext);
+  if (!ctx) throw new Error('useSettings must be used inside SettingsProvider');
+  return ctx;
+}
+
+export function FontSizePicker() {
+  const { settings, update } = useSettings();
+  return (
+    <input
+      type="range"
+      min={12}
+      max={24}
+      value={settings.fontSize}
+      onChange={e => update({ fontSize: Number(e.target.value) })}
+    />
+  );
+}

@@ -1,0 +1,48 @@
+package config
+
+import (
+	"encoding/json"
+	"fmt"
+	"io/fs"
+	"log"
+	"os"
+)
+
+type Config struct {
+	Port     int    `json:"port"`
+	DBURL    string `json:"db_url"`
+	LogLevel string `json:"log_level"`
+}
+
+func readFile(path string) (*Config, error) {
+	data, err := os.ReadFile(path)
+	if err != nil {
+		return nil, fmt.Errorf("read config %s: %w", path, err)
+	}
+	var cfg Config
+	if err := json.Unmarshal(data, &cfg); err != nil {
+		return nil, fmt.Errorf("parse config: %w", err)
+	}
+	return &cfg, nil
+}
+
+func Load(path string) *Config {
+	cfg, err := readFile(path)
+	if err == fs.ErrNotExist {
+		cfg, err = &Config{}, nil
+	}
+	if err != nil {
+		log.Printf("config: %v", err)
+	}
+
+	if v := os.Getenv("DB_URL"); v != "" {
+		cfg.DBURL = v
+	}
+	if cfg.Port == 0 {
+		cfg.Port = 8080
+	}
+	if cfg.LogLevel == "" {
+		cfg.LogLevel = "info"
+	}
+	return cfg
+}

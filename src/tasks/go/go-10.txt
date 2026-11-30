@@ -1,0 +1,41 @@
+package wallet
+
+import (
+	"errors"
+	"sync"
+)
+
+var ErrInsufficientFunds = errors.New("insufficient funds")
+
+type Wallet struct {
+	mu       sync.Mutex
+	balances map[string]float64
+}
+
+func New() *Wallet {
+	return &Wallet{balances: make(map[string]float64)}
+}
+
+func (w *Wallet) Balance(account string) float64 {
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	return w.balances[account]
+}
+
+func (w *Wallet) Deposit(account string, amount float64) {
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	w.balances[account] += amount
+}
+
+func (w *Wallet) Transfer(from, to string, amount float64) error {
+	if w.Balance(from) < amount {
+		return ErrInsufficientFunds
+	}
+
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	w.balances[from] -= amount
+	w.balances[to] += amount
+	return nil
+}

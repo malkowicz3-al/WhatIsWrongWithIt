@@ -1,0 +1,44 @@
+package weather
+
+import (
+	"encoding/json"
+	"fmt"
+	"net/http"
+	"net/url"
+)
+
+type Forecast struct {
+	City        string  `json:"city"`
+	Temperature float64 `json:"temperature"`
+}
+
+type Client struct {
+	BaseURL string
+}
+
+func (c *Client) Forecast(city string) (*Forecast, error) {
+	resp, err := http.Get(c.BaseURL + "/forecast?city=" + url.QueryEscape(city))
+	if err != nil {
+		return nil, err
+	}
+
+	if resp.StatusCode != http.StatusOK {
+		return nil, fmt.Errorf("forecast %s: status %d", city, resp.StatusCode)
+	}
+
+	var f Forecast
+	json.NewDecoder(resp.Body).Decode(&f)
+	return &f, nil
+}
+
+func (c *Client) Average(cities []string) (float64, error) {
+	var sum float64
+	for _, city := range cities {
+		f, err := c.Forecast(city)
+		if err != nil {
+			return 0, err
+		}
+		sum += f.Temperature
+	}
+	return sum / float64(len(cities)), nil
+}

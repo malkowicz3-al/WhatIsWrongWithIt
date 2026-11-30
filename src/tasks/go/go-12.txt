@@ -1,0 +1,45 @@
+package auth
+
+import (
+	"database/sql"
+	"encoding/json"
+	"log"
+	"net/http"
+	"strings"
+
+	"golang.org/x/crypto/bcrypt"
+)
+
+type registerRequest struct {
+	Email    string `json:"email"`
+	Password string `json:"password"`
+}
+
+type Handler struct {
+	DB *sql.DB
+}
+
+func (h *Handler) Register(w http.ResponseWriter, r *http.Request) {
+	var req registerRequest
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		http.Error(w, "invalid body", http.StatusBadRequest)
+		return
+	}
+	log.Printf("register attempt: %+v", req)
+
+	email := strings.ToLower(strings.TrimSpace(req.Email))
+	if email == "" || len(req.Password) < 8 {
+		http.Error(w, "email and password (min 8 chars) required", http.StatusBadRequest)
+		return
+	}
+
+	hash, _ := bcrypt.GenerateFromPassword([]byte(req.Password), bcrypt.DefaultCost)
+
+	_, err := h.DB.ExecContext(r.Context(),
+		"INSERT INTO users (email, password_hash) VALUES ($1, $2)", email, string(hash))
+	if err != nil {
+		log.Printf("insert user: %v", err)
+	}
+
+	w.WriteHeader(http.StatusCreated)
+}

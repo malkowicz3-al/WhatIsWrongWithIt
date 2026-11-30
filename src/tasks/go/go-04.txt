@@ -1,0 +1,41 @@
+package users
+
+import (
+	"context"
+	"database/sql"
+	"fmt"
+)
+
+type User struct {
+	ID    int64
+	Email string
+	Role  string
+}
+
+type Repository struct {
+	db *sql.DB
+}
+
+func (r *Repository) FindByRole(ctx context.Context, role string) ([]User, error) {
+	query := fmt.Sprintf("SELECT id, email, role FROM users WHERE role = '%s'", role)
+	rows, err := r.db.QueryContext(ctx, query)
+	if err != nil {
+		return nil, err
+	}
+
+	var users []User
+	for rows.Next() {
+		var u User
+		if err := rows.Scan(&u.ID, &u.Email, &u.Role); err != nil {
+			return nil, err
+		}
+		users = append(users, u)
+	}
+	return users, nil
+}
+
+func (r *Repository) Count(ctx context.Context) (int, error) {
+	var n int
+	err := r.db.QueryRowContext(ctx, "SELECT COUNT(*) FROM users").Scan(n)
+	return n, err
+}

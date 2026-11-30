@@ -1,0 +1,46 @@
+import { useEffect, useState } from 'react';
+
+interface Message {
+  id: string;
+  author: string;
+  text: string;
+}
+
+export function ChatRoom({ roomId }: { roomId: string }) {
+  const [messages, setMessages] = useState<Message[]>([]);
+  const [online, setOnline] = useState(0);
+
+  useEffect(() => {
+    const socket = new WebSocket(`wss://chat.example.com/rooms/${roomId}`);
+    socket.onmessage = event => {
+      const message: Message = JSON.parse(event.data);
+      setMessages(prev => [...prev, message]);
+    };
+  }, [roomId]);
+
+  useEffect(() => {
+    const timer = setInterval(async () => {
+      try {
+        const res = await fetch(`/api/rooms/${roomId}/online`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        setOnline(await res.json());
+      } catch (err) {
+        console.error('Failed to load online count', err);
+      }
+    }, 5000);
+    return () => clearInterval(timer);
+  }, []);
+
+  return (
+    <section>
+      <h2>Room {roomId} ({online} online)</h2>
+      <ul>
+        {messages.map(m => (
+          <li>
+            <strong>{m.author}:</strong> {m.text}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}

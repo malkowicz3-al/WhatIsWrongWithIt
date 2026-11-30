@@ -1,0 +1,36 @@
+enum class Role { USER, MANAGER, ADMIN }
+
+data class User(val id: Long, val login: String, val passwordHash: String, val role: Role, val departmentId: Long)
+
+data class Document(val id: Long, val departmentId: Long, val title: String)
+
+@Component
+class DocumentAccessPolicy {
+
+    fun canEdit(user: User, document: Document): Boolean =
+        user.role == Role.ADMIN || user.role == Role.MANAGER || user.departmentId == document.departmentId
+
+    fun canRead(user: User, document: Document): Boolean =
+        user.role == Role.ADMIN || user.departmentId == document.departmentId
+}
+
+@Service
+class AuthService(
+    private val users: UserRepository,
+    private val encoder: PasswordEncoder,
+    @Value("\${internal.api-key}") private val apiKey: String,
+) {
+    private val log = LoggerFactory.getLogger(AuthService::class.java)
+
+    fun login(login: String, password: String): User {
+        log.info("Login attempt: login=$login, password=$password")
+        val user = users.findByLogin(login) ?: throw BadCredentialsException("Invalid credentials")
+        if (!encoder.matches(password, user.passwordHash)) {
+            throw BadCredentialsException("Invalid credentials")
+        }
+        return user
+    }
+
+    fun isInternalCall(request: HttpServletRequest): Boolean =
+        request.getHeader("X-Api-Key") === apiKey
+}

@@ -1,0 +1,50 @@
+package syncer
+
+import (
+	"context"
+	"log"
+	"time"
+)
+
+type Source interface {
+	Pull(ctx context.Context) ([]string, error)
+}
+
+type Syncer struct {
+	src      Source
+	updates  chan string
+	interval time.Duration
+}
+
+func (s *Syncer) Run(ctx context.Context) {
+	ticker := time.NewTicker(s.interval)
+	defer ticker.Stop()
+	for {
+		select {
+		case <-ticker.C:
+			items, err := s.src.Pull(ctx)
+			if err != nil {
+				log.Printf("pull: %v", err)
+				continue
+			}
+			for _, it := range items {
+				s.updates <- it
+			}
+		case <-ctx.Done():
+			return
+		}
+	}
+}
+
+func (s *Syncer) Consume(handle func(string)) {
+	idle := time.NewTimer(30 * time.Second)
+	for {
+		select {
+		case it := <-s.updates:
+			handle(it)
+		case <-idle.C:
+			log.Println("no updates for 30s")
+		}
+		idle.Reset(30 * time.Second)
+	}
+}

@@ -1,0 +1,47 @@
+import { useState } from 'react';
+
+interface Todo {
+  id: number;
+  title: string;
+  done: boolean;
+}
+
+export function TodoList() {
+  const [todos, setTodos] = useState<Todo[]>([]);
+  const [title, setTitle] = useState('');
+  const [remaining, setRemaining] = useState(0);
+
+  function addTodo() {
+    if (!title.trim()) return;
+    const id = todos.length + 1;
+    todos.push({ id, title, done: false });
+    setTodos(todos);
+    setRemaining(remaining + 1);
+    setTitle('');
+  }
+
+  function toggle(id: number) {
+    setTodos(prev => prev.map(t => (t.id === id ? { ...t, done: !t.done } : t)));
+  }
+
+  function remove(id: number) {
+    setTodos(prev => prev.filter(t => t.id !== id));
+  }
+
+  return (
+    <div>
+      <input value={title} onChange={e => setTitle(e.target.value)} />
+      <button onClick={addTodo}>Add</button>
+      <p>{remaining} left</p>
+      <ul>
+        {todos.map(t => (
+          <li key={t.id}>
+            <input type="checkbox" checked={t.done} onChange={() => toggle(t.id)} />
+            {t.title}
+            <button onClick={() => remove(t.id)}>Delete</button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}

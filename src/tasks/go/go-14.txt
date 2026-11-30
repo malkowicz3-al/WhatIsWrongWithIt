@@ -1,0 +1,50 @@
+package contacts
+
+import (
+	"context"
+	"encoding/csv"
+	"fmt"
+	"net/http"
+	"strings"
+)
+
+type Contact struct {
+	Name  string
+	Email string
+}
+
+type Store interface {
+	SaveAll(ctx context.Context, contacts []Contact) error
+}
+
+type Importer struct {
+	Store Store
+}
+
+func (im *Importer) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	reader := csv.NewReader(r.Body)
+	reader.FieldsPerRecord = -1
+	records, err := reader.ReadAll()
+	if err != nil {
+		http.Error(w, "invalid csv", http.StatusBadRequest)
+		return
+	}
+
+	var contacts []Contact
+	var report string
+	for i, rec := range records[1:] {
+		if len(rec) < 2 || !strings.Contains(rec[1], "@") {
+			report += fmt.Sprintf("line %d: invalid row\n", i+2)
+			continue
+		}
+		contacts = append(contacts, Contact{Name: rec[0], Email: rec[1]})
+	}
+
+	if err := im.Store.SaveAll(r.Context(), contacts); err != nil {
+		http.Error(w, "save failed", http.StatusInternalServerError)
+		return
+	}
+
+	w.Header().Set("Content-Type", "text/plain")
+	fmt.Fprintf(w, "imported %d contacts\n%s", len(contacts), report)
+}

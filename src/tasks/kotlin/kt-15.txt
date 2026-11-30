@@ -1,0 +1,45 @@
+@Entity
+@Table(name = "users")
+data class UserAccount(
+    @Id @GeneratedValue val id: Long = 0,
+    val email: String,
+    val password: String,
+    val createdAt: Instant = Instant.now(),
+)
+
+data class RegisterRequest(
+    @field:Email val email: String,
+    @field:Size(min = 8) val password: String,
+)
+
+interface UserAccountRepository : JpaRepository<UserAccount, Long> {
+    fun existsByEmail(email: String): Boolean
+}
+
+class EmailTakenException(email: String) : RuntimeException("Email $email is already registered")
+
+@Service
+class RegistrationService(
+    private val users: UserAccountRepository,
+    private val mail: WelcomeMailSender,
+) {
+
+    @Transactional
+    fun register(request: RegisterRequest): UserAccount {
+        if (users.existsByEmail(request.email)) throw EmailTakenException(request.email)
+        val email = request.email.trim().lowercase()
+        val user = users.save(UserAccount(email = email, password = request.password))
+        mail.sendWelcome(user.email)
+        return user
+    }
+}
+
+@RestController
+class RegistrationController(private val service: RegistrationService) {
+
+    @PostMapping("/register")
+    fun register(@RequestBody request: RegisterRequest): ResponseEntity<UserAccount> {
+        val user = service.register(request)
+        return ResponseEntity.status(HttpStatus.CREATED).body(user)
+    }
+}

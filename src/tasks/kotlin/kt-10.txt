@@ -1,0 +1,40 @@
+data class Article(val id: Long, val title: String, val publishedAt: Instant)
+
+data class PageResult<T>(val items: List<T>, val page: Int, val totalPages: Int)
+
+@Repository
+class ArticleRepository(private val jdbc: JdbcTemplate) {
+
+    private val mapper = RowMapper { rs, _ ->
+        Article(rs.getLong("id"), rs.getString("title"), rs.getTimestamp("published_at").toInstant())
+    }
+
+    fun count(): Long =
+        jdbc.queryForObject("SELECT COUNT(*) FROM articles", Long::class.java) ?: 0L
+
+    fun findSlice(offset: Int, limit: Int): List<Article> =
+        jdbc.query(
+            "SELECT id, title, published_at FROM articles ORDER BY published_at DESC LIMIT ? OFFSET ?",
+            mapper, limit, offset,
+        )
+}
+
+@Service
+class ArticleService(private val repository: ArticleRepository) {
+
+    fun page(page: Int, size: Int): PageResult<Article> {
+        val offset = page * size + 1
+        val totalPages = (repository.count() / size).toInt()
+        return PageResult(repository.findSlice(offset, size), page, totalPages)
+    }
+}
+
+@RestController
+class ArticleController(private val service: ArticleService) {
+
+    @GetMapping("/articles")
+    fun list(
+        @RequestParam(defaultValue = "0") page: Int,
+        @RequestParam(defaultValue = "20") size: Int,
+    ): PageResult<Article> = service.page(page, size)
+}

@@ -1,0 +1,55 @@
+package catalog
+
+import (
+	"context"
+	"database/sql"
+)
+
+type Product struct {
+	ID       int64
+	Name     string
+	Category string
+	Price    int64
+	Active   bool
+}
+
+type Service struct {
+	db *sql.DB
+}
+
+func (s *Service) ListActive(ctx context.Context, category string, page, size int) ([]Product, error) {
+	rows, err := s.db.QueryContext(ctx, "SELECT id, name, category, price, active FROM products")
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	var matched []Product
+	for rows.Next() {
+		var p Product
+		if err := rows.Scan(&p.ID, &p.Name, &p.Category, &p.Price, &p.Active); err != nil {
+			return nil, err
+		}
+		if p.Active && p.Category == category {
+			matched = append(matched, p)
+		}
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+
+	start := page * size
+	end := start + size
+	if end > len(matched) {
+		end = len(matched)
+	}
+	return matched[start:end], nil
+}
+
+func CountByCategory(products []Product) map[string]int {
+	var counts map[string]int
+	for _, p := range products {
+		counts[p.Category]++
+	}
+	return counts
+}

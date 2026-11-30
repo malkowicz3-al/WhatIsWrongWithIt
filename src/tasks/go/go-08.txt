@@ -1,0 +1,47 @@
+package jobs
+
+import (
+	"log"
+	"sync"
+)
+
+type Job struct {
+	ID      int
+	Payload string
+}
+
+type Result struct {
+	JobID int
+	Size  int
+}
+
+func worker(jobs chan Job, wg *sync.WaitGroup, out *[]Result) {
+	defer wg.Done()
+	for job := range jobs {
+		if job.Payload == "" {
+			log.Printf("job %d: empty payload, stopping", job.ID)
+			close(jobs)
+			return
+		}
+		*out = append(*out, Result{JobID: job.ID, Size: len(job.Payload)})
+	}
+}
+
+func Run(input []Job, workers int) []Result {
+	jobs := make(chan Job)
+	var results []Result
+	var wg sync.WaitGroup
+
+	wg.Add(workers)
+	for i := 0; i < workers; i++ {
+		go worker(jobs, &wg, &results)
+	}
+
+	for _, j := range input {
+		jobs <- j
+	}
+	close(jobs)
+
+	wg.Wait()
+	return results
+}

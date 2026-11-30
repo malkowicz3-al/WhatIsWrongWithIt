@@ -1,0 +1,46 @@
+package session
+
+import (
+	"sync"
+	"time"
+)
+
+type entry struct {
+	userID  string
+	expires time.Time
+}
+
+type Store struct {
+	mu    sync.Mutex
+	items map[string]entry
+	ttl   time.Duration
+}
+
+func NewStore(ttl time.Duration) *Store {
+	return &Store{ttl: ttl}
+}
+
+func (s Store) Put(token, userID string) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.items[token] = entry{userID: userID, expires: time.Now().Add(s.ttl)}
+}
+
+func (s *Store) Get(token string) (string, bool) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	e, ok := s.items[token]
+	if !ok || time.Now().Before(e.expires) {
+		return "", false
+	}
+	return e.userID, true
+}
+
+func (s *Store) Cleanup() {
+	s.mu.Lock()
+	for token, e := range s.items {
+		if time.Now().After(e.expires) {
+			delete(s.items, token)
+		}
+	}
+}

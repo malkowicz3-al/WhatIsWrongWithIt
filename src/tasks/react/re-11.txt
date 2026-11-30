@@ -1,0 +1,41 @@
+import { useState } from 'react';
+
+interface User {
+  id: string;
+  name: string;
+  email: string;
+}
+
+export function ProfileEditor({ user, onSaved }: { user: User; onSaved: (user: User) => void }) {
+  const [draft, setDraft] = useState(user);
+  const [saving, setSaving] = useState(false);
+
+  function updateField(field: 'name' | 'email', value: string) {
+    draft[field] = value;
+    setDraft(draft);
+  }
+
+  async function save() {
+    setSaving(true);
+    try {
+      const res = await fetch(`/api/users/${draft.id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(draft),
+      });
+      if (res.ok) onSaved(await res.json());
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <form>
+      <input value={draft.name} onChange={e => updateField('name', e.target.value)} />
+      <input value={draft.email} onChange={e => updateField('email', e.target.value)} />
+      <button type="button" onClick={save}>
+        {saving ? 'Saving...' : 'Save'}
+      </button>
+    </form>
+  );
+}

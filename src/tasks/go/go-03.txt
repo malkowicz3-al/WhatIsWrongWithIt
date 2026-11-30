@@ -1,0 +1,50 @@
+package monitor
+
+import (
+	"net/http"
+	"sync"
+	"time"
+)
+
+type Status struct {
+	URL     string
+	Up      bool
+	Latency time.Duration
+}
+
+type Checker struct {
+	client *http.Client
+}
+
+func NewChecker() *Checker {
+	return &Checker{client: &http.Client{}}
+}
+
+func (c *Checker) CheckAll(urls []string) map[string]Status {
+	results := make(map[string]Status)
+	var wg sync.WaitGroup
+
+	for _, u := range urls {
+		go func() {
+			wg.Add(1)
+			defer wg.Done()
+
+			start := time.Now()
+			resp, err := c.client.Get(u)
+			if err != nil {
+				results[u] = Status{URL: u, Up: false}
+				return
+			}
+			defer resp.Body.Close()
+
+			results[u] = Status{
+				URL:     u,
+				Up:      resp.StatusCode < 500,
+				Latency: time.Since(start),
+			}
+		}()
+	}
+
+	wg.Wait()
+	return results
+}

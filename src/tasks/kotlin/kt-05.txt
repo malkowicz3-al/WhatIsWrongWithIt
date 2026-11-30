@@ -1,0 +1,45 @@
+data class Notification(val userId: Long, val channel: Channel, val text: String)
+
+enum class Channel { EMAIL, SMS, PUSH }
+
+@Service
+class NotificationService(
+    private val email: EmailClient,
+    private val sms: SmsClient,
+    private val push: PushClient,
+) {
+    private val log = LoggerFactory.getLogger(NotificationService::class.java)
+
+    fun notifyAll(notifications: List<Notification>) {
+        GlobalScope.launch {
+            notifications.forEach { send(it) }
+        }
+    }
+
+    suspend fun send(notification: Notification) {
+        when (notification.channel) {
+            Channel.EMAIL -> email.send(notification.userId, notification.text)
+            Channel.SMS -> sms.send(notification.userId, notification.text)
+            Channel.PUSH -> push.send(notification.userId, notification.text)
+        }
+    }
+
+    suspend fun sendWithRetry(notification: Notification, attempts: Int = 3): Boolean {
+        repeat(attempts) { attempt ->
+            try {
+                send(notification)
+                return true
+            } catch (e: IOException) {
+                log.warn("Attempt ${attempt + 1} failed for user ${notification.userId}", e)
+                Thread.sleep(1000L * (attempt + 1))
+            }
+        }
+        return false
+    }
+
+    suspend fun broadcast(users: List<Long>, text: String): Int = coroutineScope {
+        val results = users.map { userId -> async { push.trySend(userId, text) } }
+        log.info("Broadcast to ${users.size} users started")
+        results.size
+    }
+}
