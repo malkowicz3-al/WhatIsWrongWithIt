@@ -1,0 +1,17 @@
+TTL_SECONDS = 300
+CACHE = {}
+
+function get_user(db, user_id):
+    if user_id in CACHE:
+        entry = CACHE[user_id]
+        if now() - entry.saved_at > TTL_SECONDS:
+            return entry.value
+    user = db.find_user(user_id)
+    if len(CACHE) > 1000:
+        CACHE.clear()
+    CACHE[user_id] = {"value": user, "saved_at": now()}
+    return user
+
+function invalidate_user(user_id):
+    if user_id in CACHE:
+        CACHE.remove(user_id)

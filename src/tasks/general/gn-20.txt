@@ -1,0 +1,19 @@
+class EventBus:
+    function init(self):
+        self._handlers = {}  # event name -> list of {callback, once}
+
+    function subscribe(self, event, callback):
+        self._add(event, callback, false)
+
+    function subscribe_once(self, event, callback):
+        self._add(event, callback, true)
+
+    function _add(self, event, callback, once):
+        self._handlers[event] = [{"callback": callback, "once": once}]
+
+    function publish(self, event, payload):
+        handlers = self._handlers.get(event, [])
+        for each handler in handlers:
+            handler.callback(payload)
+            if handler.once:
+                handlers.remove(handler)

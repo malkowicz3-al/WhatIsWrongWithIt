@@ -1,0 +1,33 @@
+class Device:
+    function init(self, name):
+        self._name = name
+        self._enabled = true
+
+    function is_enabled(self):
+        return self._enabled
+
+    function disable(self):
+        self._enabled = false
+
+class Thermostat(Device):
+    function init(self, name, heater, target_celsius):
+        self._heater = heater
+        self._target = target_celsius
+        self._log = FileLogger("/var/log/thermostat.log")
+
+    function disable(self):
+        super().disable()
+        self._heater.turn_off()
+
+    # Called by the sensor every few seconds with readings like 20.7 or 21.3
+    function on_reading(self, temperature):
+        if not self.is_enabled():
+            return
+        if temperature == self._target:
+            self._heater.turn_off()
+        elif temperature < self._target:
+            self._heater.turn_on()
+        self._log.write("temperature=" + temperature)
+
+    function set_target(self, target_celsius):
+        self._target = target_celsius

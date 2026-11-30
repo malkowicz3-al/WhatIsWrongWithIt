@@ -1,0 +1,24 @@
+class Calendar:
+    function init(self):
+        self._meetings = []
+
+    function book(self, title, start, end):
+        if start >= end:
+            raise Error("Meeting must end after it starts")
+        for each meeting in self._meetings:
+            if start <= meeting.end and meeting.start <= end:
+                return false
+        self._meetings.append({"title": title, "start": start, "end": end})
+        return true
+
+    function remove_finished(self, now):
+        for each meeting in self._meetings:
+            if meeting.end <= now:
+                self._meetings.remove(meeting)
+
+    function upcoming(self, now):
+        result = []
+        for each meeting in self._meetings:
+            if meeting.start > now:
+                result.append(meeting)
+        return result

@@ -24,12 +24,13 @@ function Problem({ title, text }: { title: string; text: string }) {
 }
 
 export function App() {
-  const [role, key = ''] = useHash().slice(2).split('/');
+  const [role, key = '', nonce = ''] = useHash().slice(2).split('/');
   if (!role) return <Start />;
   if (role !== 'candidate' && role !== 'recruiter') {
     return <Problem title="Nie ma takiej strony" text="Ten adres nie prowadzi do żadnego widoku." />;
   }
-  const parsed = parseKey(decodeURIComponent(key));
+  const setKey = decodeURIComponent(key);
+  const parsed = parseKey(setKey);
   if ('unknown' in parsed) {
     return (
       <Problem
@@ -38,5 +39,6 @@ export function App() {
       />
     );
   }
-  return <TaskScreen key={key} role={role} setKey={key} tasks={parsed.tasks} />;
+  const channel = nonce ? setKey + ':' + nonce : setKey; // linki bez nonce dalej działają
+  return <TaskScreen key={channel} role={role} setKey={setKey} channel={channel} tasks={parsed.tasks} />;
 }

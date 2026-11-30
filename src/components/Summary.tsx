@@ -1,41 +1,35 @@
-import { score } from '../score';
+import { report } from '../score';
 import type { Session, Task } from '../types';
 
-interface Props {
-  tasks: Task[];
-  session: Session;
-  onOpen: (index: number) => void;
-}
+const line = (found: number, total: number, hinted: number, others: number) =>
+  `wskazane ${found}/${total}, z podpowiedzią ${hinted}, inne uwagi ${others}`;
 
-export function Summary({ tasks, session, onOpen }: Props) {
-  const results = tasks.map(t => {
-    const st = session.tasks[t.id];
-    return st?.checked ? score(t.bugs, st.selected, st.hintsShown) : null;
-  });
-  const found = results.reduce((sum, r) => sum + (r?.found.length ?? 0), 0);
-  const hinted = results.reduce((sum, r) => sum + (r?.hinted.length ?? 0), 0);
-  const total = tasks.reduce((sum, t, i) => sum + (results[i] ? t.bugs.length : 0), 0);
+/** Raport końcowy — tylko okno rekrutera. */
+export function Summary({ tasks, session }: { tasks: Task[]; session: Session }) {
+  const results = report(tasks, session);
+  type R = NonNullable<(typeof results)[number]>;
+  const sum = (f: (r: R, t: Task) => number) => results.reduce((acc, r, i) => acc + (r ? f(r, tasks[i]) : 0), 0);
 
   return (
     <div className="sheet summary">
       <div className="summary-head">
-        <h2>Podsumowanie</h2>
-        <p className="muted">{total ? `Razem ${found}/${total} znalezione` + (hinted ? `, ${hinted} z podpowiedzią` : '') : 'Żadne zadanie nie zostało sprawdzone.'}</p>
+        <h2>Raport</h2>
+        <p className="muted">
+          {results.some(Boolean)
+            ? 'Razem: ' + line(sum(r => r.found.length), sum((_, t) => t.bugs.length), sum(r => r.hinted.length), sum(r => r.others.length))
+            : 'Żadne zadanie nie zostało omówione.'}
+        </p>
       </div>
       <ol>
         {tasks.map((t, i) => {
           const r = results[i];
           return (
-            <li key={t.id}>
-              <button type="button" className="summary-row" onClick={() => onOpen(i)}>
-                <span className="summary-title">{i + 1}. {t.title}</span>
-                <span className="muted">{t.id}</span>
-                <span className="summary-score">
-                  {r
-                    ? `${r.found.length}/${t.bugs.length} znalezione` + (r.hinted.length ? `, ${r.hinted.length} z podpowiedzią` : '') + (r.falseAlarms.length ? ` · fałszywe alarmy: ${r.falseAlarms.length}` : '')
-                    : 'Nie sprawdzone'}
-                </span>
-              </button>
+            <li key={t.id} className="summary-row">
+              <span className="summary-title">{i + 1}. {t.title}</span>
+              <span className="muted">{t.id}</span>
+              <span className="summary-score">
+                {r ? line(r.found.length, t.bugs.length, r.hinted.length, r.others.length) : 'nie omówione'}
+              </span>
             </li>
           );
         })}

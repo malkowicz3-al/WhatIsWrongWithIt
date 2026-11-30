@@ -1,0 +1,23 @@
+class GridMap:
+    function init(self, rows, cols):
+        self._rows = rows
+        self._cols = cols
+        empty_row = []
+        for c in range(0, cols):
+            empty_row.append(false)
+        self._blocked = []
+        for r in range(0, rows):
+            self._blocked.append(empty_row)
+
+    function block(self, row, col):
+        self._blocked[row][col] = true
+
+    # Counts right/down paths from (row, col) to the bottom-right cell.
+    function count_paths(self, row, col):
+        if row >= self._rows or col >= self._cols:
+            return 0
+        if self._blocked[row][col]:
+            return 0
+        if row == self._rows and col == self._cols:
+            return 1
+        return self.count_paths(row + 1, col) + self.count_paths(row, col + 1)

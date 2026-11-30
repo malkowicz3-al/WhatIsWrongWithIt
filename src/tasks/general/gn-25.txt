@@ -1,0 +1,22 @@
+class ProductRepository:
+    function init(self, db):
+        self._db = db
+
+    function search(self, where_clause):
+        return self._db.query("SELECT * FROM products WHERE " + where_clause)
+
+function average_price(products):
+    if len(products) == 0:
+        return 0
+    total = 0
+    for each product in products:
+        total = total + product.price_cents
+    return total / len(products)
+
+function good_deals(repository, category):
+    products = repository.search("category = '" + category + "' AND active = 1")
+    deals = []
+    for each product in products:
+        if product.price_cents < average_price(products):
+            deals.append(product)
+    return deals

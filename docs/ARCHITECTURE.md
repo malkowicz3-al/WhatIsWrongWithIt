@@ -18,10 +18,10 @@ src/
   session.ts          # useSession(key): stan sesji + BroadcastChannel
   components/
     Start.tsx         # segmented control, stepper, losowanie, pole klucza
-    TaskScreen.tsx    # pasek, nawigacja, Sprawdź/Resetuj; prop role: 'candidate' | 'recruiter'
-    CodeSheet.tsx     # prism-react-renderer, numery linii, markery, kolory po sprawdzeniu
-    BugPanel.tsx      # tylko rekruter: summary + lista błędów (kategoria, hint, description), hover
-    Summary.tsx       # wynik każdego zadania na końcu zestawu
+    TaskScreen.tsx    # pasek, nawigacja, Wyczyść zaznaczenia, Zakończ, ekran podziękowania; prop role: 'candidate' | 'recruiter'
+    CodeSheet.tsx     # prism-react-renderer, numery linii, markery, linie błędów (rekruter), okolica podpowiedzi
+    BugPanel.tsx      # tylko rekruter: summary, inne uwagi, błędy (kategoria, hint, description, Wskazany/Niewskazany), hover
+    Summary.tsx       # tylko rekruter: raport końcowy
   tasks/
     index.ts          # rejestr: TASKS, byId, drawKey(), parseKey()
     tasks.test.ts     # walidacja całej bazy
@@ -80,16 +80,17 @@ export const LANGUAGES = {
 
 `useHash()` = `useState(location.hash)` + listener `hashchange`. Parsowanie: `hash.slice(2).split('/')`.
 Bieżący indeks zadania NIE jest w URL — jest w stanie sesji (synchronizowany), URL niesie tylko rolę i klucz.
-„Rekruter” ze startu: `window.open('#/recruiter/' + key)`; okno startowe przechodzi na `#/candidate/<klucz>`.
+„Zacznij” / „Otwórz zestaw”: `window.open('#/recruiter/' + key, '_blank', 'popup,…')`; `null` (popup zablokowany) → komunikat na starcie, bez przejścia; inaczej okno startowe przechodzi na `#/candidate/<klucz>`.
 
 ## Stan sesji
 
 ```ts
-interface TaskState { selected: number[]; checked: boolean; hints?: number[]; hintsShown?: number[] } // linie 1-based; hints = indeksy błędów z włączonym podświetleniem, hintsShown = kiedykolwiek włączone (tylko rośnie); brak = []
-interface Session { index: number; tasks: Record<string, TaskState> } // index === tasks.length -> Summary
+interface TaskState { selected: number[]; hints?: number[]; hintsShown?: number[] } // linie 1-based; hints = indeksy błędów z włączonym podświetleniem, hintsShown = kiedykolwiek włączone (tylko rośnie); brak = []
+interface Session { index: number; visited: number; ended?: boolean; tasks: Record<string, TaskState> }
+// visited = najwyższy odwiedzony index; index === tasks.length lub ended -> raport (rekruter) / podziękowanie (kandydat)
 ```
 
-Brak wpisu w `tasks[id]` = `{ selected: [], checked: false }`. Kliknięcie linii: toggle w `selected` (ignorowane gdy `checked` albo `role === 'recruiter'`). Podpowiedź (tylko rekruter, przed sprawdzeniem): toggle indeksu w `hints` (`toggleHint`); włączenie dopisuje też do `hintsShown`, więc ukryta podpowiedź nadal liczy się jako „z podpowiedzią”. Sprawdź: `checked = true`. Resetuj: usuń wpis (czyści też `hints` i `hintsShown`). Nawigacja: `index ± 1` (obie role).
+Brak wpisu w `tasks[id]` = `{ selected: [] }`. Kliknięcie linii: toggle w `selected` (tylko kandydat). Podpowiedź (tylko rekruter): toggle indeksu w `hints` (`toggleHint`); włączenie dopisuje też do `hintsShown`, więc ukryta podpowiedź nadal liczy się jako „z podpowiedzią”. Wyczyść zaznaczenia: `selected = []` (podpowiedzi zostają). Nawigacja: `index ± 1`, `visited = max(visited, index)` (obie role; zablokowana gdy `ended`). Zakończ (rekruter, `confirm`): `ended = true`.
 Stan żyje tylko w pamięci okien; przeładowanie jednego okna odzyskuje stan z drugiego (patrz `hello`). Zamknięcie obu = utrata (zgodnie ze SPEC: bez zapisu wyników).
 
 ## Synchronizacja (BroadcastChannel)
@@ -118,16 +119,17 @@ Wysyłka jest w `update`, nie w updaterze `setState` ani w efekcie na `session` 
 export function score(bugs: Bug[], selected: number[], hintsShown: number[] = []): {
   found: number[];       // indeksy bugów z >= 1 zaznaczoną linią
   missed: number[];      // indeksy pozostałych bugów
-  falseAlarms: number[]; // zaznaczone linie nienależące do żadnego buga
+  others: number[];      // zaznaczone linie nienależące do żadnego buga („inne uwagi”)
   hinted: number[];      // found z podpowiedzią (z hintsShown, także później ukrytą)
 }
-export function hintArea(bugs, hints, lineCount): Set<number> // suma okolic ±2 wokół każdej linii błędu, przycięta; CodeSheet przed sprawdzeniem
+export function hintArea(bugs, hints, lineCount): Set<number> // suma okolic ±2 wokół każdej linii błędu, przycięta
+export function report(tasks, session): (ReturnType<typeof score> | null)[] // null = nie omówione (index > visited i brak wpisu)
 ```
-Używana przez `CodeSheet` (kolory linii), `TaskScreen` (licznik „3/4 znalezione”) i `Summary`. Linia należąca do trafionego buga = zielona, do pominiętego = czerwona, fałszywy alarm = pomarańczowa.
+`score` liczy tylko okno rekrutera: `BugPanel` (status na żywo) i `Summary` (przez `report`).
 
 ## Testy (Vitest, środowisko node, bez jsdom)
 
-- `score.test.ts`: wszystkie trafione, nic nie zaznaczone, bug wieloliniowy trafiony jedną linią, fałszywe alarmy, linia wspólna dla dwóch bugów.
+- `score.test.ts`: wszystkie trafione, nic nie zaznaczone, bug wieloliniowy trafiony jedną linią, inne uwagi, linia wspólna dla dwóch bugów, `report` (nie omówione).
 - `tasks.test.ts` (na `TASKS`): unikalne ID, `id.startsWith(LANGUAGES[language].prefix + '-')`, 2–4 bugi, każda linia w `1..code.split('\n').length`, niepuste `title/summary/code/hint/description`, kategoria z dozwolonej listy (sprawdza też TS), ≥ 1 zadanie na język. Dodatkowo `drawKey` (brak powtórzeń, długość) i `parseKey` (nieznane ID).
 - Komponentów nie testujemy automatycznie — sprawdzane ręcznie w dwóch oknach.
 
@@ -150,7 +152,7 @@ Bez routera, state managera, UI kitów, CSS-in-JS, testing-library, jsdom.
 3. **Pełny stan w każdej wiadomości** zamiast zdarzeń/diffów — stan to kilkaset bajtów, a nie trzeba numerów sekwencji ani scalania.
 4. **Indeks zadania w sesji, nie w URL** — jedno źródło prawdy dla nawigacji synchronizowanej w obie strony.
 5. **Jeden `TaskScreen` z `role`** zamiast dwóch ekranów — różnice (kolor paska, `BugPanel`, brak klikania) to kilka warunków.
-6. **Animacje w CSS**: marker przez `@keyframes` (spring jako `cubic-bezier`), sekwencja po „Sprawdź” przez `style={{ '--i': n }}` + `animation-delay: calc(var(--i) * 40ms)`; wyłączane w `@media (prefers-reduced-motion: reduce)`.
+6. **Animacje w CSS**: marker przez `@keyframes` (spring jako `cubic-bezier`); wyłączane w `@media (prefers-reduced-motion: reduce)`.
 7. **Dark theme później**: wszystkie kolory tylko przez tokeny w `:root`; dark = jeden blok `[data-theme=dark]`/media query.
 
 ## Ryzyka
@@ -160,4 +162,4 @@ Bez routera, state managera, UI kitów, CSS-in-JS, testing-library, jsdom.
 - **BroadcastChannel działa tylko w tej samej przeglądarce i profilu, tym samym originie** — okno incognito albo inna przeglądarka nie zsynchronizuje się. Warto pokazać w pasku wskaźnik „połączono z drugim oknem” (ustawiany po odebraniu dowolnej wiadomości).
 - **Wyścig przy starcie**: zmiana w nowym oknie przed nadejściem odpowiedzi na `hello` zostanie nadpisana. Akceptowalne (okno otwierane przed kliknięciem).
 - **Nazwy gramatyk Prism**: zweryfikować przy scaffoldzie, że `kotlin` i `go` są w domyślnym bundlu prism-react-renderer v2; jeśli nie — import gramatyki z `prismjs/components` (jedna linia, bez nowej zależności poza prismjs).
-- **Pomyłka okien**: jedyne zabezpieczenie to wygląd paska i brak hintów w oknie kandydata — `BugPanel` renderowany wyłącznie przy `role === 'recruiter'`, nigdy ukrywany CSS-em.
+- **Pomyłka okien**: jedyne zabezpieczenie to wygląd paska i brak oceny w oknie kandydata — `BugPanel` i `Summary` renderowane wyłącznie przy `role === 'recruiter'`, nigdy ukrywane CSS-em.

@@ -1,0 +1,23 @@
+class Cart:
+    function init(self, catalog, saved_lines):
+        self._catalog = catalog  # list of products: {id, name, price_cents}
+        self._lines = saved_lines
+
+    function add(self, product_id, quantity):
+        if quantity <= 0:
+            raise Error("Quantity must be positive")
+        self._lines.append({"product_id": product_id, "quantity": quantity})
+
+    function total(self):
+        total = 0
+        for each line in self._lines:
+            product = null
+            for each candidate in self._catalog:
+                if candidate.id == line.product_id:
+                    product = candidate
+            if product == null:
+                raise Error("Unknown product: " + line.product_id)
+            total = total + product.price_cents * line.quantity
+        if total > 20000:
+            total = total - 1500
+        return total

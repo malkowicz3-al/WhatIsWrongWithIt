@@ -1,0 +1,27 @@
+class Library(List):
+    function init(self):
+        super().init()
+        self._books_by_isbn = {}
+
+    function add_book(self, book):
+        self.append(book)
+        self._books_by_isbn[book.isbn] = book
+
+    function borrow(self, isbn, member):
+        book = self._books_by_isbn.get(isbn, null)
+        if book == null:
+            raise Error("Unknown book: " + isbn)
+        if book.borrower != null:
+            raise Error("Book is already borrowed")
+        book.borrower = member
+        return book
+
+    function search(self, text, exact):
+        result = []
+        for each book in self:
+            if exact:
+                if book.title == text:
+                    result.append(book)
+            elif text in book.title:
+                result.append(book)
+        return result

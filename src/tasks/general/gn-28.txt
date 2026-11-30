@@ -1,0 +1,21 @@
+class DocumentTemplate:
+    function init(self, title, sections):
+        self._title = title
+        self._sections = copy(sections)
+
+    function new_document(self, customer):
+        document = copy(self)
+        document._sections.append("Prepared for " + escape_html(customer.name))
+        return document
+
+    function render_html(self):
+        html = "<h1>" + self._title + "</h1>"
+        for each section in self._sections:
+            html = html + "<p>" + section + "</p>"
+        return html
+
+    function send_by_email(self, mailer, address):
+        mailer.send(address, self._title, self.render_html())
+
+    function save_to_database(self, db):
+        db.insert("documents", {"title": self._title, "sections": self._sections})

@@ -1,0 +1,18 @@
+# Parses CSV lines into a list of maps; the first line is the header.
+function parse_csv(lines):
+    header = lines.pop(0)
+    columns = header.split(",")
+    rows = []
+    for each l in lines:
+        v = l.split(",")
+        r = {}
+        for i in range(0, len(columns)):
+            r[columns[i]] = v[i].trim()
+        rows.append(r)
+    return rows
+
+function import_products(file):
+    lines = file.read_lines()
+    products = parse_csv(lines)
+    log("Imported " + len(products) + " of " + (len(lines) - 1) + " rows")
+    return products

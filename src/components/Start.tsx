@@ -13,13 +13,18 @@ export function Start() {
   const [lang, setLang] = useState<Language>('kotlin');
   const [count, setCount] = useState(5);
   const [key, setKey] = useState('');
+  const [blocked, setBlocked] = useState(false);
   const max = tasksOf(lang).length;
   const n = Math.max(1, Math.min(count, max));
   const cleanKey = key.trim().toLowerCase();
 
-  const openRecruiter = () => {
-    window.open('#/recruiter/' + cleanKey, '_blank', 'popup,width=1280,height=900');
-    location.hash = '#/candidate/' + cleanKey;
+  // Okno rekrutera jako popup, to okno staje się oknem kandydata do udostępnienia.
+  // Nonce rozdziela rozmowy na tym samym kluczu (stare okno z „Zakończ” nie kończy nowej).
+  const open = (base: string) => {
+    const k = base + '/' + Math.random().toString(36).slice(2, 8);
+    const blockedNow = !window.open('#/recruiter/' + k, '_blank', 'popup,width=1280,height=900');
+    setBlocked(blockedNow);
+    if (!blockedNow) location.hash = '#/candidate/' + k;
   };
 
   return (
@@ -47,13 +52,19 @@ export function Start() {
         </button>
       </div>
 
-      <button type="button" className="btn primary wide" disabled={!max} onClick={() => setKey(drawKey(lang, n))}>
-        Losuj zestaw
+      <button type="button" className="btn primary wide" disabled={!max} onClick={() => open(drawKey(lang, n))}>
+        Zacznij
       </button>
+
+      {blocked && (
+        <p className="alert" role="alert">
+          Przeglądarka zablokowała okno rekrutera. Kliknij ikonę zablokowanego okna na końcu paska adresu, wybierz „Zawsze zezwalaj na wyskakujące okna” dla tej strony i spróbuj ponownie.
+        </p>
+      )}
 
       <hr />
 
-      <form className="key-row" onSubmit={e => { e.preventDefault(); location.hash = '#/candidate/' + cleanKey; }}>
+      <form className="key-row" onSubmit={e => { e.preventDefault(); open(cleanKey); }}>
         <input
           className="input"
           aria-label="Klucz zestawu"
@@ -63,10 +74,9 @@ export function Start() {
           value={key}
           onChange={e => setKey(e.target.value)}
         />
-        <button className="btn" disabled={!cleanKey}>Kandydat</button>
-        <button type="button" className="btn" disabled={!cleanKey} onClick={openRecruiter}>Rekruter</button>
+        <button className="btn" disabled={!cleanKey}>Otwórz zestaw</button>
       </form>
-      <p className="muted note">„Rekruter” otwiera widok rekrutera w nowym oknie, a to okno staje się oknem kandydata do udostępnienia.</p>
+      <p className="muted note">Widok rekrutera otworzy się w nowym oknie, a to okno stanie się oknem kandydata do udostępnienia.</p>
     </main>
   );
 }

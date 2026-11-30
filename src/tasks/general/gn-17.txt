@@ -1,0 +1,20 @@
+function order_summaries(db, customer_id):
+    result = []
+    for each order in db.find_orders(customer_id):
+        if order.status != "CANCELLED":
+            if len(order.items) > 0:
+                if order.total_cents > 0:
+                    customer = db.find_customer(customer_id)
+                    result.append({
+                        "order_id": order.id,
+                        "customer": customer.name,
+                        "total_cents": order.total_cents,
+                    })
+    return result
+
+# Returns a copy of the order that is safe to attach to public support tickets.
+function anonymized(order):
+    result = copy(order)
+    result.customer.email = "hidden"
+    result.customer.phone = "hidden"
+    return result

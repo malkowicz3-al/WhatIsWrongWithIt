@@ -1,9 +1,8 @@
-import type { CSSProperties } from 'react';
 import { Highlight, type PrismTheme } from 'prism-react-renderer';
-import { hintArea, score } from '../score';
+import { hintArea } from '../score';
 import { LANGUAGES, type Task } from '../types';
 
-// Stonowany jasny theme: kolory składni nie konkurują z markerami stanu (niebieski, zielony, czerwony, pomarańczowy).
+// Stonowany jasny theme: kolory składni nie konkurują z markerami (niebieski zaznaczenia, czerwony błędów, żółty podpowiedzi).
 const theme: PrismTheme = {
   plain: { color: 'var(--ink)', backgroundColor: 'transparent' },
   styles: [
@@ -20,23 +19,15 @@ const theme: PrismTheme = {
 interface Props {
   task: Task;
   selected: number[];
-  checked: boolean;
-  reveal?: boolean; // widok rekrutera: linie błędów widoczne przed sprawdzeniem
+  reveal?: boolean; // widok rekrutera: linie błędów podświetlone
   focus?: number[];
   hints?: number[];
   onToggle?: (line: number) => void;
 }
 
-export function CodeSheet({ task, selected, checked, reveal, focus = [], hints = [], onToggle }: Props) {
-  const { found, missed, falseAlarms } = score(task.bugs, selected);
-  const linesOf = (idx: number[]) => new Set(idx.flatMap(i => task.bugs[i].lines));
-  const hit = linesOf(found);
-  const miss = linesOf(missed);
-  // Po sprawdzeniu wyniki mają pierwszeństwo przed podpowiedziami.
-  const area = checked ? new Set<number>() : hintArea(task.bugs, hints, task.code.split('\n').length);
-  const toggle = checked ? undefined : onToggle;
-  const interactive = !!toggle;
-  let seq = 0;
+export function CodeSheet({ task, selected, reveal, focus = [], hints = [], onToggle }: Props) {
+  const bugLines = new Set(task.bugs.flatMap(b => b.lines));
+  const area = hintArea(task.bugs, hints, task.code.split('\n').length);
 
   return (
     <div className="sheet">
@@ -45,22 +36,19 @@ export function CodeSheet({ task, selected, checked, reveal, focus = [], hints =
           <div className="code">
             {tokens.map((tokenLine, i) => {
               const n = i + 1;
-              const state = checked
-                ? hit.has(n) ? 'hit' : miss.has(n) ? 'miss' : falseAlarms.includes(n) ? 'false' : ''
-                : selected.includes(n) ? 'sel' : '';
-              const cls = ['line', state && 'is-' + state, reveal && !checked && (hit.has(n) || miss.has(n)) && 'is-bug',
-                area.has(n) && 'is-hint', focus.includes(n) && 'is-focus', interactive && 'clickable'].filter(Boolean).join(' ');
-              const style = checked && state ? ({ '--i': seq++ } as CSSProperties) : undefined;
+              const sel = selected.includes(n);
+              const cls = ['line', sel && 'is-sel', reveal && bugLines.has(n) && 'is-bug',
+                area.has(n) && 'is-hint', focus.includes(n) && 'is-focus', onToggle && 'clickable'].filter(Boolean).join(' ');
               const gutter = (
                 <>
                   <span className="num">{n}</span>
-                  <span className="dot-slot">{state && <span className="dot" />}</span>
+                  <span className="dot-slot">{sel && <span className="dot" />}</span>
                 </>
               );
               return (
-                <div key={i} className={cls} style={style} onClick={toggle && (() => toggle(n))}>
-                  {interactive ? (
-                    <button type="button" className="gutter" aria-pressed={state === 'sel'} aria-label={`Linia ${n}`}>
+                <div key={i} className={cls} onClick={onToggle && (() => onToggle(n))}>
+                  {onToggle ? (
+                    <button type="button" className="gutter" aria-pressed={sel} aria-label={`Linia ${n}`}>
                       {gutter}
                     </button>
                   ) : (

@@ -1,0 +1,33 @@
+class SocialGraph:
+    function init(self):
+        self._friends = {}  # user -> set of users
+
+    function connect(self, a, b):
+        self._ensure(a)
+        self._ensure(b)
+        self._friends[a].add(b)
+        self._friends[b].add(a)
+
+    function _ensure(self, user):
+        if user not in self._friends:
+            self._friends[user] = set()
+
+    function friends_of(self, user):
+        self._ensure(user)
+        return copy(self._friends[user])
+
+    function mutual_friends(self, a, b):
+        result = []
+        for each x in self.friends_of(a):
+            for each y in self.friends_of(b):
+                if x == y:
+                    result.append(x)
+        return result
+
+    function suggestions(self, user):
+        result = set()
+        for each friend in self.friends_of(user):
+            for each candidate in self.friends_of(friend):
+                if candidate not in self._friends[user]:
+                    result.add(candidate)
+        return result

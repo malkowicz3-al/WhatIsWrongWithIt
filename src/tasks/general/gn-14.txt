@@ -1,0 +1,19 @@
+CARD_FEE_PERCENT = 2
+PAYPAL_FEE_PERCENT = 3
+TRANSFER_FEE_CENTS = 50
+
+function fee_cents(payment):
+    if payment.method == "card":
+        return payment.amount_cents * CARD_FEE_PERCENT / 100
+    elif payment.method == "paypal":
+        return payment.amount_cents * PAYPAL_FEE_PERCENT / 100
+    elif payment.method == "transfer":
+        return TRANSFER_FEE_CENTS
+    raise Error("Unknown payment method: " + payment.method)
+
+function settle_day(payments):
+    net_total = 0
+    for each payment in payments:
+        payment.amount_cents = payment.amount_cents - fee_cents(payment)
+        net_total = net_total + payment.amount_cents
+    return net_total

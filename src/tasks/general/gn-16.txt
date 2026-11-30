@@ -1,0 +1,24 @@
+interface OfficeDevice:
+    function print_document(self, document)
+    function scan_document(self)
+    function send_fax(self, number, document)
+
+class DeskPrinter(OfficeDevice):
+    function init(self):
+        self.pages_printed = 0
+
+    function print_document(self, document):
+        self.pages_printed = self.pages_printed + len(document.pages)
+
+    function scan_document(self):
+        raise Error("Scanning is not supported")
+
+    function send_fax(self, number, document):
+        raise Error("Fax is not supported")
+
+function monthly_print_report(devices):
+    total = 0
+    for each device in devices:
+        total = total + device.pages_printed
+        device.pages_printed = 0
+    return total

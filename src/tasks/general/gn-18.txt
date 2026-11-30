@@ -1,0 +1,18 @@
+ERROR_COUNT = 0
+
+function is_error(line):
+    if line.starts_with("ERROR"):
+        return true
+    else:
+        return false
+
+# Each line looks like: "LEVEL 2025-05-01T10:15:00 message"
+function errors_per_hour(lines):
+    per_hour = {}
+    for i in range(1, len(lines)):
+        line = lines[i]
+        if is_error(line):
+            hour = parse_timestamp(line.split(" ")[1]).hour
+            per_hour[hour] = per_hour.get(hour, 0) + 1
+            ERROR_COUNT = ERROR_COUNT + 1
+    return per_hour

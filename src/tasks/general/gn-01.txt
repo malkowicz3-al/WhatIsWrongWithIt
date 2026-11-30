@@ -1,0 +1,30 @@
+class Account:
+    function init(self):
+        self._balance = 0  # in cents
+        self._history = []
+
+    function deposit(self, amount):
+        self._require_positive(amount)
+        self._balance = self._balance + amount
+        self._history.append({"type": "deposit", "amount": amount})
+
+    function withdraw(self, amount):
+        self._require_positive(amount)
+        if amount < self._balance:
+            raise Error("Insufficient funds")
+        self._balance = self._balance - amount
+        self._history.append({"type": "withdraw", "amount": amount})
+
+    function balance(self):
+        return self._balance
+
+    function history(self):
+        return self._history
+
+    # Used by the support team to correct balances.
+    function set_balance(self, value):
+        self._balance = value
+
+    function _require_positive(self, amount):
+        if amount <= 0:
+            raise Error("Amount must be positive")

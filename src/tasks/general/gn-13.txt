@@ -1,0 +1,21 @@
+class OrderNotifier:
+    function init(self):
+        self._mailer = SmtpMailer("smtp.shop.example", 587)
+
+    function order_shipped(self, order):
+        customer = order.customer
+        greeting = "Hello " + customer.first_name + " " + customer.last_name + ","
+        body = greeting + "\nyour order " + order.id + " has been shipped."
+        return self._mailer.send(customer.email, "Order shipped", body)
+
+    function order_cancelled(self, order):
+        customer = order.customer
+        greeting = "Hello " + customer.first_name + " " + customer.last_name + ","
+        body = greeting + "\nyour order " + order.id + " has been cancelled."
+        return self._mailer.send(customer.email, "Order cancelled", body)
+
+function ship(order, notifier):
+    order.mark_shipped()
+    smtp_reply = notifier.order_shipped(order)
+    if not smtp_reply.starts_with("250"):
+        log("Could not notify customer about order " + order.id)

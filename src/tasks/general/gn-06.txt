@@ -1,0 +1,23 @@
+class JobQueue:
+    function init(self):
+        self.jobs = []
+
+    function push(self, job):
+        if job.priority < 0:
+            raise Error("Priority must not be negative")
+        self.jobs.append(job)
+
+    function pop_next(self):
+        if len(self.jobs) == 0:
+            return "EMPTY"
+        ordered = sort(self.jobs, "priority")
+        job = ordered[len(ordered) - 1]
+        self.jobs.remove(job)
+        return job
+
+function run_worker(queue):
+    while true:
+        job = queue.pop_next()
+        if job == "EMPTY":
+            break
+        job.execute()

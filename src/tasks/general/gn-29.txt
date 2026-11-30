@@ -1,0 +1,21 @@
+MAX_FAILED_ATTEMPTS = 5
+
+class LoginService:
+    function init(self, users, hasher):
+        self._users = users
+        self._hasher = hasher
+        self._failed = {}  # username -> failed attempts
+
+    function is_locked(self, username):
+        attempts = self._failed.get(username, 0) + 1
+        self._failed[username] = attempts
+        return attempts > MAX_FAILED_ATTEMPTS
+
+    function login(self, username, password):
+        user = self._users.find(username)
+        if user != null:
+            if not self.is_locked(username):
+                if self._hasher.matches(password, user.password_hash):
+                    self._failed[username] = 0
+                    return user
+        raise Error("Invalid username or password")

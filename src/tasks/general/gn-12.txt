@@ -1,0 +1,18 @@
+DEFAULT_STOCK = {"bread": 20, "milk": 30, "eggs": 40}
+
+function open_store(name):
+    return {"name": name, "stock": DEFAULT_STOCK}
+
+function sell(store, product, quantity):
+    available = store.stock.get(product, 0)
+    if available < quantity:
+        raise Error("Not enough " + product)
+    store.stock[product] = available - quantity
+
+# Distinct product names in the order they were first delivered.
+function delivered_products(deliveries):
+    result = []
+    for each delivery in deliveries:
+        if delivery.product not in result:
+            result.append(delivery.product)
+    return result

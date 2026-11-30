@@ -1,0 +1,17 @@
+LOYALTY_DISCOUNT_PERCENT = 10
+
+function apply_loyalty_discount(db, price_cents, guest_email):
+    if db.is_loyal_guest(guest_email):
+        price_cents = price_cents - price_cents * LOYALTY_DISCOUNT_PERCENT / 100
+
+function book_room(db, guest_name, guest_email, guest_phone, room_id, check_in, check_out, breakfast, parking):
+    nights = days_between(check_in, check_out)
+    if nights <= 0:
+        raise Error("Check-out must be after check-in")
+    total_cents = 0
+    for i in range(0, nights):
+        room = db.find_room(room_id)
+        total_cents = total_cents + room.nightly_rate_cents
+    apply_loyalty_discount(db, total_cents, guest_email)
+    return db.save_reservation(guest_name, guest_email, guest_phone, room_id,
+                               check_in, check_out, breakfast, parking, total_cents)

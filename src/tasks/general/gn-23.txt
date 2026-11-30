@@ -1,0 +1,30 @@
+POINTS_FOR_WIN = 3
+POINTS_FOR_DRAW = 1
+
+class League:
+    function init(self, teams):
+        self._teams = copy(teams)
+        self._points = {}
+        for each team in teams:
+            self._points[team] = 0
+
+    function teams(self):
+        return self._teams
+
+    function record(self, home, away, home_goals, away_goals):
+        if home_goals > away_goals:
+            self._points[home] = self._points[home] + POINTS_FOR_WIN
+        elif home_goals < away_goals:
+            self._points[away] = self._points[away] + POINTS_FOR_WIN
+        else:
+            self._points[home] = self._points[home] + POINTS_FOR_DRAW
+            self._points[away] = self._points[away] + POINTS_FOR_DRAW
+
+    function standings(self, best_first):
+        rows = []
+        for each team in self._teams:
+            rows.append({"team": team, "points": self._points[team]})
+        rows = sort(rows, "points")
+        if best_first:
+            rows.reverse()
+        return rows

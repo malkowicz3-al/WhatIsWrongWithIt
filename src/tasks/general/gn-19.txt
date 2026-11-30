@@ -1,0 +1,29 @@
+MIN_GRADE = 1
+MAX_GRADE = 6
+
+class Person:
+    function init(self, name, email):
+        self._name = name
+        self._email = email
+
+class Student(Person):
+    function init(self, name, email):
+        super().init(name, email)
+        self._grades = []
+
+    function add_grade(self, grade):
+        if grade < MIN_GRADE or grade > MAX_GRADE:
+            raise Error("Grade out of range")
+        self._grades.append(grade)
+
+    function average(self):
+        return sum(self._grades) / len(self._grades)
+
+    function best_grade(self):
+        ordered = sort(self._grades)
+        return ordered[len(ordered) - 1]
+
+class Teacher(Student):
+    function init(self, name, email, subject):
+        super().init(name, email)
+        self._subject = subject

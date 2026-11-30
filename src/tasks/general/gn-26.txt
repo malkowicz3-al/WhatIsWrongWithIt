@@ -1,0 +1,28 @@
+class Rectangle:
+    function init(self, width, height):
+        self._width = width
+        self._height = height
+
+    function set_width(self, width):
+        self._width = width
+
+    function set_height(self, height):
+        self._height = height
+
+    function area(self):
+        return self._width * self._height
+
+class Square(Rectangle):
+    function set_width(self, width):
+        self._width = width
+        self._height = width
+
+    function set_height(self, height):
+        self._width = height
+        self._height = height
+
+function label(shape):
+    if shape is Square:
+        return "square, " + shape.area() + " m2"
+    elif shape is Rectangle:
+        return "rectangle, " + shape.area() + " m2"

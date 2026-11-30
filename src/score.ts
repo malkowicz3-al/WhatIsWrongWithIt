@@ -1,12 +1,12 @@
-import type { Bug, TaskState } from './types';
+import type { Bug, Session, Task, TaskState } from './types';
 
 export function score(bugs: Bug[], selected: number[], hintsShown: number[] = []) {
   const found: number[] = [];
   const missed: number[] = [];
   bugs.forEach((b, i) => (b.lines.some(l => selected.includes(l)) ? found : missed).push(i));
-  const falseAlarms = selected.filter(l => !bugs.some(b => b.lines.includes(l)));
+  const others = selected.filter(l => !bugs.some(b => b.lines.includes(l))); // „inne uwagi” kandydata
   const hinted = found.filter(i => hintsShown.includes(i)); // znalezione z podpowiedzią (także później ukrytą)
-  return { found, missed, falseAlarms, hinted };
+  return { found, missed, others, hinted };
 }
 
 /** Włącza/wyłącza podpowiedź; włączenie zapisuje też trwale w hintsShown. */
@@ -24,4 +24,12 @@ export function hintArea(bugs: Bug[], hints: number[], lineCount: number) {
     for (const l of bugs[i]?.lines ?? [])
       for (let n = Math.max(1, l - 2); n <= Math.min(lineCount, l + 2); n++) area.add(n);
   return area;
+}
+
+/** Wynik każdego zadania do raportu; null = nie omówione (nieodwiedzone i bez zaznaczeń/podpowiedzi). */
+export function report(tasks: Task[], s: Session) {
+  return tasks.map((t, i) => {
+    const st = s.tasks[t.id];
+    return i <= s.visited || st ? score(t.bugs, st?.selected ?? [], st?.hintsShown) : null;
+  });
 }

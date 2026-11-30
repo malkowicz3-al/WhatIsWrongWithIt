@@ -1,0 +1,27 @@
+class AppConfig:
+    function init(self, path):
+        self._path = path
+        self._values = null
+
+    # Must be called once before any get().
+    function load(self):
+        self._values = {}
+        for each line in read_lines(self._path):
+            if "=" not in line:
+                continue
+            index = line.index_of("=")
+            key = line.substring(0, index).trim()
+            self._values[key] = line.substring(index + 1).trim()
+
+    function get(self, key):
+        if self._values == null:
+            return "NOT_LOADED"
+        if key not in self._values:
+            return "MISSING"
+        return self._values[key]
+
+function database_url(config):
+    url = config.get("database.url")
+    if url == "MISSING" or url == "NOT_LOADED":
+        raise Error("Database is not configured")
+    return url

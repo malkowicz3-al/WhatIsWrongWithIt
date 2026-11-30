@@ -1,0 +1,15 @@
+MAX_PIXEL = 255
+
+# image is a list of rows; each row is a list of grey values 0..255
+function adjust_image(image, brightness, contrast, invert, crop_x, crop_y, crop_width, crop_height):
+    result = crop(image, crop_x, crop_y, crop_width, crop_height)
+    for each row in result:
+        for each pixel in row:
+            value = pixel * contrast + brightness
+            if invert:
+                value = MAX_PIXEL - value
+            pixel = clamp(value, 0, MAX_PIXEL)
+    return result
+
+function clamp(value, low, high):
+    return max(low, min(high, value))

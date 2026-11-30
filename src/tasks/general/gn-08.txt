@@ -1,0 +1,18 @@
+class Series:
+    static _values = []
+
+    function init(self, sensor_name):
+        self._sensor_name = sensor_name
+
+    function add(self, value):
+        self._values.append(value)
+
+    function mean(self):
+        return sum(self._values) / len(self._values)
+
+    function variance(self):
+        total = 0
+        for each value in self._values:
+            diff = value - self.mean()
+            total = total + diff * diff
+        return total / len(self._values)
