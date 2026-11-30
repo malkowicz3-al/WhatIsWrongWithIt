@@ -1,46 +1,28 @@
-package session
+package booking
 
 import (
-	"sync"
+	"errors"
 	"time"
 )
 
-type entry struct {
-	userID  string
-	expires time.Time
+var ErrRoomTaken = errors.New("room already booked")
+
+type Booking struct {
+	RoomID   string
+	From, To time.Time
 }
 
-type Store struct {
-	mu    sync.Mutex
-	items map[string]entry
-	ttl   time.Duration
-}
+type Service struct{ repo Repository }
 
-func NewStore(ttl time.Duration) *Store {
-	return &Store{ttl: ttl}
-}
-
-func (s Store) Put(token, userID string) {
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	s.items[token] = entry{userID: userID, expires: time.Now().Add(s.ttl)}
-}
-
-func (s *Store) Get(token string) (string, bool) {
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	e, ok := s.items[token]
-	if !ok || time.Now().Before(e.expires) {
-		return "", false
+func (s *Service) Book(b Booking) error {
+	existing, err := s.repo.ForRoom(b.RoomID)
+	if err != nil {
+		return err
 	}
-	return e.userID, true
-}
-
-func (s *Store) Cleanup() {
-	s.mu.Lock()
-	for token, e := range s.items {
-		if time.Now().After(e.expires) {
-			delete(s.items, token)
+	for _, e := range existing {
+		if b.From.Before(e.To) || e.From.Before(b.To) {
+			return ErrRoomTaken
 		}
 	}
+	return s.repo.Save(b)
 }

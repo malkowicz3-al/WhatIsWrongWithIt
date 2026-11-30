@@ -4,27 +4,21 @@ import type { Task } from '../../types';
 export default {
   id: 're-02',
   language: 'react',
-  title: 'Formularz rejestracji',
-  summary: 'Formularz zbiera e-mail i hasło, sprawdza długość hasła i wysyła dane rejestracji do API.',
+  title: 'Edycja profilu',
+  summary: 'Formularz pobiera profil użytkownika, pozwala edytować imię, e-mail i telefon oraz zapisuje zmiany.',
   code,
   bugs: [
     {
-      lines: [28],
-      category: 'nie działa',
-      hint: 'Spróbuj wpisać coś w pole e-mail.',
-      description: 'Kontrolowany input z value, ale bez onChange — pole jest tylko do odczytu, e-mail zawsze pusty. Dodaj onChange={e => setEmail(e.target.value)}.',
+      lines: [15, 17],
+      category: 'wydajność',
+      hint: 'Ile danych trzeba pobrać, żeby pokazać jednego użytkownika?',
+      description: 'Wydajność: pobierana jest lista wszystkich użytkowników, żeby znaleźć jednego (a gdy go brak, formularz zostaje na „Loading”). Pobierz fetch(`/api/users/${userId}`) i obsłuż 404.',
     },
     {
-      lines: [10],
-      category: 'logika',
-      hint: 'Czy hasło dokładnie 8-znakowe przejdzie walidację?',
-      description: 'Warunek <= 8 odrzuca hasło 8-znakowe, choć komunikat mówi „co najmniej 8”. Powinno być password.length < 8.',
-    },
-    {
-      lines: [15, 20],
-      category: 'nie działa',
-      hint: 'Co się stanie, gdy serwer zwróci 409 albo sieć padnie?',
-      description: 'Brak sprawdzenia res.ok i try/catch: przy błędzie HTTP onRegistered dostaje undefined, a błąd sieci to nieobsłużony wyjątek bez komunikatu. Sprawdź res.ok, złap wyjątek i ustaw setError.',
+      lines: [21, 22, 23],
+      category: 'DRY',
+      hint: 'Czym różnią się trzy handlery?',
+      description: 'DRY: trzy handlery różnią się tylko nazwą pola. Wystarczy jeden z atrybutem name na inpucie: setUser(u => u && { ...u, [e.target.name]: e.target.value }).',
     },
   ],
 } satisfies Task;

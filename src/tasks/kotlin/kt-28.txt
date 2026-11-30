@@ -1,0 +1,19 @@
+data class Customer(val name: String, val email: String)
+
+class MessageTemplates(private val companyName: String) {
+
+    fun orderShipped(customer: Customer, trackingNo: String): String =
+        "Hello ${customer.name},\n\n" +
+            "Your order has been shipped. Tracking number: $trackingNo.\n\n" +
+            "Best regards,\n$companyName"
+
+    fun paymentReceived(customer: Customer, invoiceNo: String): String =
+        "Hello ${customer.name},\n\n" +
+            "We have received your payment for invoice $invoiceNo.\n\n" +
+            "Best regards,\n$companyName"
+
+    fun accountClosed(customer: Customer): String =
+        "Hello ${customer.name},\n\n" +
+            "Your account has been closed.\n\n" +
+            "Best regards,\n$companyName"
+}

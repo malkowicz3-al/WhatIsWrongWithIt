@@ -1,0 +1,27 @@
+package stats
+
+type Player struct {
+	Name  string
+	Score int
+}
+
+func AboveAverage(players []Player) []Player {
+	var result []Player
+	for _, p := range players {
+		if float64(p.Score) > average(players) {
+			result = append(result, p)
+		}
+	}
+	return result
+}
+
+func average(players []Player) float64 {
+	if len(players) == 0 {
+		return 0
+	}
+	sum := 0
+	for _, p := range players {
+		sum += p.Score
+	}
+	return float64(sum) / float64(len(players))
+}

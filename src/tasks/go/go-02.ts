@@ -4,27 +4,21 @@ import type { Task } from '../../types';
 export default {
   id: 'go-02',
   language: 'go',
-  title: 'Eksport faktur do CSV',
-  summary: 'Funkcja grupuje faktury według klienta i zapisuje każdą grupę do osobnego pliku CSV.',
+  title: 'Faktury po terminie',
+  summary: 'Reminder pobiera faktury ze Store i zwraca te, których termin płatności już minął.',
   code,
   bugs: [
     {
-      lines: [18],
-      category: 'nie działa',
-      hint: 'Jaki jest ostatni indeks, który odwiedzi pętla?',
-      description: 'Warunek i <= len(invoices) wychodzi o jeden poza slice i kończy się panic: index out of range. Użyj i < len(invoices) albo range.',
+      lines: [11, 13, 14, 15, 16],
+      category: 'SOLID',
+      hint: 'Których metod Store faktycznie używa Reminder?',
+      description: 'ISP: Reminder zależy od szerokiego interfejsu (zapis, klienci, eksport, backup), a używa tylko ListInvoices. Zdefiniuj po stronie Remindera mały interfejs, np. InvoiceLister { ListInvoices() []Invoice }.',
     },
     {
       lines: [24],
-      category: 'bezpieczeństwo',
-      hint: 'Skąd pochodzi nazwa pliku?',
-      description: 'Nazwa klienta trafia wprost do ścieżki — wartość typu "../../etc/x" zapisze plik poza katalogiem dir (path traversal). Użyj ID klienta albo zweryfikuj/oczyść nazwę (filepath.Base, sprawdzenie prefiksu).',
-    },
-    {
-      lines: [28],
-      category: 'wydajność',
-      hint: 'Kiedy faktycznie wykona się defer?',
-      description: 'defer w pętli zamyka pliki dopiero po wyjściu z funkcji — przy wielu klientach kończą się deskryptory, a błąd Close jest gubiony. Zamykaj plik w każdej iteracji (np. wydziel funkcję zapisującą jeden plik).',
+      category: 'logika',
+      hint: 'Które faktury są po terminie?',
+      description: 'Odwrócony warunek: After(now) zwraca faktury, których termin jeszcze nie minął. Powinno być inv.DueDate.Before(now).',
     },
   ],
 } satisfies Task;

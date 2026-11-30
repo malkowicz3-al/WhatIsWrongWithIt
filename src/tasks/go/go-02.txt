@@ -1,40 +1,29 @@
-package export
+package billing
 
-import (
-	"encoding/csv"
-	"fmt"
-	"os"
-	"path/filepath"
-)
+import "time"
 
 type Invoice struct {
-	ID       string
-	Customer string
-	Amount   int64
+	CustomerID  string
+	AmountCents int64
+	DueDate     time.Time
 }
 
-func ExportByCustomer(dir string, invoices []Invoice) error {
-	grouped := make(map[string][]Invoice)
-	for i := 0; i <= len(invoices); i++ {
-		inv := invoices[i]
-		grouped[inv.Customer] = append(grouped[inv.Customer], inv)
-	}
+type Store interface {
+	ListInvoices() []Invoice
+	SaveInvoice(inv Invoice) error
+	DeleteCustomer(id string) error
+	ExportCSV(path string) error
+	Backup() error
+}
 
-	for customer, items := range grouped {
-		f, err := os.Create(filepath.Join(dir, customer+".csv"))
-		if err != nil {
-			return err
-		}
-		defer f.Close()
+type Reminder struct{ store Store }
 
-		records := make([][]string, 0, len(items))
-		for _, inv := range items {
-			amount := fmt.Sprintf("%d.%02d", inv.Amount/100, inv.Amount%100)
-			records = append(records, []string{inv.ID, amount})
-		}
-		if err := csv.NewWriter(f).WriteAll(records); err != nil {
-			return err
+func (r *Reminder) Overdue(now time.Time) []Invoice {
+	var result []Invoice
+	for _, inv := range r.store.ListInvoices() {
+		if inv.DueDate.After(now) {
+			result = append(result, inv)
 		}
 	}
-	return nil
+	return result
 }

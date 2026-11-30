@@ -4,27 +4,15 @@ import type { Task } from '../../types';
 export default {
   id: 're-09',
   language: 'react',
-  title: 'Panel sprzedaży',
-  summary: 'Dashboard pobiera zamówienia z zakresu dat i pokazuje przychód, średnią wartość zamówienia, top 5 oraz zegar odświeżany co sekundę.',
+  title: 'Układ strony z awatarem',
+  summary: 'Aplikacja renderuje układ strony z paskiem bocznym, w którym widać awatar zalogowanego użytkownika.',
   code,
   bugs: [
     {
-      lines: [12, 28],
-      category: 'wydajność',
-      hint: 'Ile razy wykona się efekt pobierający zamówienia?',
-      description: 'filters to nowy obiekt w każdym renderze, więc efekt odpala się po każdym renderze, setOrders wywołuje kolejny render — nieskończona pętla zapytań. Zależności: [from, to].',
-    },
-    {
-      lines: [30, 31],
-      category: 'wydajność',
-      hint: 'Co jest przeliczane przy każdym tyknięciu zegara?',
-      description: 'Sortowanie i sumowanie wszystkich zamówień działa w każdym renderze, a zegar renderuje komponent co sekundę. Opakuj w useMemo(..., [orders]) albo wydziel zegar do osobnego komponentu.',
-    },
-    {
-      lines: [32],
-      category: 'logika',
-      hint: 'Co pokaże średnia, gdy w zakresie nie ma zamówień?',
-      description: 'Dzielenie przez orders.length = 0 daje NaN. Obsłuż pustą listę: orders.length ? revenue / orders.length : 0.',
+      lines: [7, 10, 13, 19, 23],
+      category: 'Clean Code',
+      hint: 'Które komponenty naprawdę potrzebują user?',
+      description: 'Clean Code: prop drilling — Layout i Sidebar przyjmują user tylko po to, żeby przekazać go niżej. Użyj kontekstu (UserContext + useUser() w UserBadge) albo kompozycji: <Layout sidebar={<Sidebar badge={<UserBadge user={user} />} />} />.',
     },
   ],
 } satisfies Task;

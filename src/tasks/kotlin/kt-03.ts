@@ -4,27 +4,15 @@ import type { Task } from '../../types';
 export default {
   id: 'kt-03',
   language: 'kotlin',
-  title: 'Płatności kartą',
-  summary: 'Serwis Spring sumuje kwoty zamówienia, obciąża kartę przez bramkę płatności i zapisuje transakcję.',
+  title: 'Kalkulator faktury',
+  summary: 'Klasa liczy kwotę brutto i VAT faktury, termin płatności oraz sprawdza, czy faktura jest przeterminowana.',
   code,
   bugs: [
     {
-      lines: [5, 18],
-      category: 'logika',
-      hint: 'Jakim typem liczymy pieniądze?',
-      description: 'Double daje błędy zaokrągleń (0.1 + 0.2 != 0.3). Dla kwot używaj BigDecimal (sumOf { it }) albo groszy w Long.',
-    },
-    {
-      lines: [19],
-      category: 'bezpieczeństwo',
-      hint: 'Co trafia do logów aplikacji?',
-      description: 'Logowanie pełnego numeru karty i CVV łamie PCI DSS. Loguj tylko orderId i ewentualnie ostatnie 4 cyfry karty, CVV nigdy.',
-    },
-    {
-      lines: [25, 26],
-      category: 'nie działa',
-      hint: 'Co zobaczy klient, gdy bramka płatności rzuci wyjątek?',
-      description: 'Wyjątek jest połykany bez logu i zwracany jest success = true. Zaloguj błąd i zwróć success = false (albo przepuść wyjątek do handlera).',
+      lines: [11, 13, 15],
+      category: 'Clean Code',
+      hint: 'Co oznaczają 1.23, 0.23 i 14?',
+      description: 'Magiczne liczby: stawka VAT i termin płatności są wpisane na sztywno, a stawka występuje w dwóch postaciach (1.23 i 0.23) — przy zmianie łatwo poprawić tylko jedną. Wynieś do stałych VAT_RATE i PAYMENT_TERM_DAYS, a brutto licz jako net + vat(invoice).',
     },
   ],
 } satisfies Task;

@@ -1,41 +1,33 @@
-package wallet
+package config
 
 import (
 	"errors"
-	"sync"
+	"fmt"
+	"os"
+	"strconv"
 )
 
-var ErrInsufficientFunds = errors.New("insufficient funds")
-
-type Wallet struct {
-	mu       sync.Mutex
-	balances map[string]float64
+type Config struct {
+	DatabaseURL string
+	Port        int
 }
 
-func New() *Wallet {
-	return &Wallet{balances: make(map[string]float64)}
-}
-
-func (w *Wallet) Balance(account string) float64 {
-	w.mu.Lock()
-	defer w.mu.Unlock()
-	return w.balances[account]
-}
-
-func (w *Wallet) Deposit(account string, amount float64) {
-	w.mu.Lock()
-	defer w.mu.Unlock()
-	w.balances[account] += amount
-}
-
-func (w *Wallet) Transfer(from, to string, amount float64) error {
-	if w.Balance(from) < amount {
-		return ErrInsufficientFunds
+func Load() (Config, error) {
+	var cfg Config
+	if url := os.Getenv("DATABASE_URL"); url != "" {
+		cfg.DatabaseURL = url
+		if p := os.Getenv("PORT"); p != "" {
+			port, err := strconv.Atoi(p)
+			if err == nil {
+				cfg.Port = port
+				return cfg, nil
+			} else {
+				return cfg, fmt.Errorf("invalid PORT: %w", err)
+			}
+		} else {
+			return cfg, errors.New("PORT is required")
+		}
+	} else {
+		return cfg, errors.New("DATABASE_URL is required")
 	}
-
-	w.mu.Lock()
-	defer w.mu.Unlock()
-	w.balances[from] -= amount
-	w.balances[to] += amount
-	return nil
 }

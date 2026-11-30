@@ -1,46 +1,20 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 
-interface CartItem {
-  sku: string;
-  name: string;
-  price: number;
-  qty: number;
-}
+export function TemperatureConverter() {
+  const [celsius, setCelsius] = useState(20);
+  const [fahrenheit, setFahrenheit] = useState(68);
 
-export function Cart({ initialItems }: { initialItems: CartItem[] }) {
-  const [items, setItems] = useState(initialItems);
-
-  const total = useMemo(
-    () => items.reduce((sum, item) => sum + item.price * item.qty, 0),
-    [],
-  );
-
-  function changeQty(sku: string, delta: number) {
-    setItems(items.map(i => (i.sku === sku ? { ...i, qty: Math.max(1, i.qty + delta) } : i)));
-  }
-
-  function addPack(sku: string) {
-    changeQty(sku, 1);
-    changeQty(sku, 1);
-  }
-
-  function removeItem(index: number) {
-    items.splice(index, 1);
-    setItems(items);
-  }
+  useEffect(() => {
+    setFahrenheit(celsius * 9 / 5 + 32);
+  }, [celsius]);
 
   return (
-    <section>
-      {items.map((item, index) => (
-        <div key={item.sku}>
-          {item.name} x {item.qty}
-          <button onClick={() => changeQty(item.sku, -1)}>-</button>
-          <button onClick={() => changeQty(item.sku, 1)}>+</button>
-          <button onClick={() => addPack(item.sku)}>+2</button>
-          <button onClick={() => removeItem(index)}>Remove</button>
-        </div>
-      ))}
-      <strong>Total: {total.toFixed(2)}</strong>
-    </section>
+    <div>
+      <label>
+        Celsius
+        <input type="number" value={celsius} onChange={e => setCelsius(Number(e.target.value))} />
+      </label>
+      <p>Fahrenheit: {fahrenheit.toFixed(1)}</p>
+    </div>
   );
 }

@@ -1,55 +1,20 @@
-package catalog
+package cart
 
-import (
-	"context"
-	"database/sql"
-)
-
-type Product struct {
-	ID       int64
-	Name     string
-	Category string
-	Price    int64
-	Active   bool
+type Item struct {
+	SKU        string
+	PriceCents int64
+	Quantity   int
 }
 
-type Service struct {
-	db *sql.DB
-}
+type Cart struct{ Items []Item }
 
-func (s *Service) ListActive(ctx context.Context, category string, page, size int) ([]Product, error) {
-	rows, err := s.db.QueryContext(ctx, "SELECT id, name, category, price, active FROM products")
-	if err != nil {
-		return nil, err
+func (c *Cart) TotalCents() int64 {
+	var total int64
+	for _, it := range c.Items {
+		total += it.PriceCents
 	}
-	defer rows.Close()
-
-	var matched []Product
-	for rows.Next() {
-		var p Product
-		if err := rows.Scan(&p.ID, &p.Name, &p.Category, &p.Price, &p.Active); err != nil {
-			return nil, err
-		}
-		if p.Active && p.Category == category {
-			matched = append(matched, p)
-		}
+	if total > 50000 {
+		total = total * 95 / 100
 	}
-	if err := rows.Err(); err != nil {
-		return nil, err
-	}
-
-	start := page * size
-	end := start + size
-	if end > len(matched) {
-		end = len(matched)
-	}
-	return matched[start:end], nil
-}
-
-func CountByCategory(products []Product) map[string]int {
-	var counts map[string]int
-	for _, p := range products {
-		counts[p.Category]++
-	}
-	return counts
+	return total
 }

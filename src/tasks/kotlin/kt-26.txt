@@ -1,0 +1,23 @@
+data class Sensor(val id: String, val maxTemp: Double)
+data class Reading(val sensorId: String, val temperature: Double)
+
+interface AlertSender {
+    fun warn(sensorId: String, message: String)
+    fun page(sensorId: String, message: String)
+}
+
+class TemperatureMonitor(private val sensors: Map<String, Sensor>, private val alerts: AlertSender) {
+
+    fun check(reading: Reading) {
+        val sensor = sensors.getValue(reading.sensorId)
+        val temp = reading.temperature
+        when {
+            temp > sensor.maxTemp -> alerts.warn(sensor.id, "Temperature high: $temp")
+            temp > sensor.maxTemp + CRITICAL_MARGIN -> alerts.page(sensor.id, "Temperature critical: $temp")
+        }
+    }
+
+    companion object {
+        private const val CRITICAL_MARGIN = 10.0
+    }
+}

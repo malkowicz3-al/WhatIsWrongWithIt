@@ -1,0 +1,24 @@
+package feed
+
+import "slices"
+
+type Event struct {
+	ID   int
+	Text string
+}
+
+// Latest returns the last n events.
+func Latest(events []Event, n int, newestFirst bool) []Event {
+	if n > len(events) {
+		n = len(events)
+	}
+	out := slices.Clone(events[len(events)-n-1:])
+	if newestFirst {
+		slices.Reverse(out)
+	}
+	return out
+}
+
+func (h *Handler) recent() []Event {
+	return Latest(h.events, h.pageSize, true)
+}

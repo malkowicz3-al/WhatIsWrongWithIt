@@ -1,51 +1,21 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
-
-interface Settings {
-  theme: 'light' | 'dark';
-  fontSize: number;
-  language: string;
+interface Player {
+  id: number;
+  name: string;
+  score: number;
 }
 
-const defaults: Settings = { theme: 'light', fontSize: 16, language: 'en' };
+const byScore = (a: Player, b: Player) => a.score - b.score;
 
-interface SettingsContextValue {
-  settings: Settings;
-  update: (patch: Partial<Settings>) => void;
-}
+export function Leaderboard({ players }: { players: Player[] }) {
+  const podium = players.sort(byScore).slice(0, 3);
 
-const SettingsContext = createContext<SettingsContextValue | null>(null);
-
-export function SettingsProvider({ children }: { children: ReactNode }) {
-  const [settings, setSettings] = useState<Settings>(
-    JSON.parse(localStorage.getItem('settings') ?? 'null') ?? defaults,
-  );
-
-  useEffect(() => {
-    localStorage.setItem('settings', JSON.stringify(settings));
-  }, [settings]);
-
-  function update(patch: Partial<Settings>) {
-    setSettings(patch as Settings);
-  }
-
-  return <SettingsContext.Provider value={{ settings, update }}>{children}</SettingsContext.Provider>;
-}
-
-export function useSettings() {
-  const ctx = useContext(SettingsContext);
-  if (!ctx) throw new Error('useSettings must be used inside SettingsProvider');
-  return ctx;
-}
-
-export function FontSizePicker() {
-  const { settings, update } = useSettings();
   return (
-    <input
-      type="range"
-      min={12}
-      max={24}
-      value={settings.fontSize}
-      onChange={e => update({ fontSize: Number(e.target.value) })}
-    />
+    <ol>
+      {podium.map(p => (
+        <li key={p.id}>
+          {p.name}: {p.score} pts
+        </li>
+      ))}
+    </ol>
   );
 }

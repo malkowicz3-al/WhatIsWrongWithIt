@@ -1,0 +1,24 @@
+import { useReducer, type ReactNode } from 'react';
+
+type Action = { type: 'OPEN' } | { type: 'CLOSE' } | { type: 'TOGGLE' };
+
+function reducer(state: { isOpen: boolean }, action: Action) {
+  switch (action.type) {
+    case 'OPEN': return { isOpen: true };
+    case 'CLOSE': return { isOpen: false };
+    case 'TOGGLE': return { isOpen: !state.isOpen };
+  }
+}
+
+export function AccordionItem({ title, children }: { title: string; children: ReactNode }) {
+  const [state, dispatch] = useReducer(reducer, { isOpen: false });
+
+  return (
+    <div>
+      <button aria-expanded={state.isOpen} onClick={() => dispatch({ type: 'TOGGLE' })}>
+        {title}
+      </button>
+      {state.isOpen && <div>{children}</div>}
+    </div>
+  );
+}

@@ -6,7 +6,7 @@ export const LANGUAGES = {
   react: { label: 'React', prefix: 're', prism: 'tsx' },
 } as const satisfies Record<Language, { label: string; prefix: string; prism: string }>;
 
-export const CATEGORIES = ['logika', 'wydajność', 'nie działa', 'bezpieczeństwo', 'współbieżność'] as const;
+export const CATEGORIES = ['SOLID', 'DRY', 'KISS', 'Clean Code', 'wydajność', 'logika'] as const;
 
 export interface Bug {
   lines: number[]; // 1-based

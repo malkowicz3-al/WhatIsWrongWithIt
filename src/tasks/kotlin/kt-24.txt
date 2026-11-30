@@ -1,0 +1,21 @@
+import java.io.File
+import java.time.LocalDate
+
+data class Sale(val product: String, val quantity: Int, val date: LocalDate)
+
+interface SalesRepository { fun findByDate(date: LocalDate): List<Sale> }
+
+class DailyReportJob(private val sales: SalesRepository) {
+
+    fun run(date: LocalDate) {
+        val totals = sales.findByDate(date)
+            .groupBy { it.product }
+            .mapValues { (_, list) -> list.sumOf { it.quantity } }
+        val html = buildString {
+            append("<h1>Sales $date</h1><table>")
+            totals.forEach { (product, qty) -> append("<tr><td>$product</td><td>$qty</td></tr>") }
+            append("</table>")
+        }
+        File("/var/reports/sales-$date.html").writeText(html)
+    }
+}

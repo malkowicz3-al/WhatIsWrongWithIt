@@ -1,52 +1,29 @@
-package report
+package accounts
 
 import (
-	"database/sql"
-	"encoding/json"
-	"net/http"
+	"errors"
+	"strings"
 )
 
-type CustomerOrders struct {
-	Customer string `json:"customer"`
-	Orders   int    `json:"orders"`
-	Total    int64  `json:"total"`
+var ErrInvalidAccount = errors.New("invalid account")
+
+type Account struct {
+	Email string
+	Name  string
 }
 
-type Handler struct {
-	DB *sql.DB
+type Service struct{ repo Repository }
+
+func (s *Service) Create(a Account) error {
+	if !strings.Contains(a.Email, "@") || strings.TrimSpace(a.Name) == "" {
+		return ErrInvalidAccount
+	}
+	return s.repo.Insert(a)
 }
 
-func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
-	ctx := r.Context()
-	rows, err := h.DB.QueryContext(ctx, "SELECT id, name FROM customers WHERE active = true")
-	if err != nil {
-		http.Error(w, "query failed", http.StatusInternalServerError)
+func (s *Service) Update(id string, a Account) error {
+	if !strings.Contains(a.Email, "@") || strings.TrimSpace(a.Name) == "" {
+		return ErrInvalidAccount
 	}
-	defer rows.Close()
-
-	var report []CustomerOrders
-	for rows.Next() {
-		var id int64
-		var name string
-		if err := rows.Scan(&id, &name); err != nil {
-			http.Error(w, "scan failed", http.StatusInternalServerError)
-			return
-		}
-		item := CustomerOrders{Customer: name}
-		err := h.DB.QueryRowContext(ctx,
-			"SELECT COUNT(*), COALESCE(SUM(amount), 0) FROM orders WHERE customer_id = $1", id,
-		).Scan(&item.Orders, &item.Total)
-		if err != nil {
-			http.Error(w, "orders failed", http.StatusInternalServerError)
-			return
-		}
-		report = append(report, item)
-	}
-	if err := rows.Err(); err != nil {
-		http.Error(w, "rows failed", http.StatusInternalServerError)
-		return
-	}
-
-	json.NewEncoder(w).Encode(report)
-	w.Header().Set("Content-Type", "application/json")
+	return s.repo.Update(id, a)
 }

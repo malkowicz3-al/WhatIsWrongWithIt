@@ -1,0 +1,17 @@
+data class Article(val id: Long, val title: String)
+data class Page<T>(val items: List<T>, val page: Int, val totalPages: Int)
+
+interface ArticleRepository {
+    fun count(): Int
+    fun find(offset: Int, limit: Int): List<Article>
+}
+
+class ArticleListing(private val articles: ArticleRepository) {
+
+    fun page(page: Int, size: Int): Page<Article> {
+        require(page >= 1 && size > 0) { "Invalid paging" }
+        val offset = page * size
+        val totalPages = articles.count() / size
+        return Page(articles.find(offset, size), page, totalPages)
+    }
+}

@@ -1,0 +1,14 @@
+type Status = 'active' | 'pending' | 'suspended' | 'deleted';
+
+export function StatusBadge({ status }: { status: Status }) {
+  const color =
+    status === 'active'
+      ? 'green'
+      : status === 'pending'
+        ? 'orange'
+        : status === 'suspended'
+          ? 'red'
+          : 'gray';
+
+  return <span className={`badge badge--${color}`}>{status}</span>;
+}

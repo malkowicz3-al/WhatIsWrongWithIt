@@ -1,0 +1,25 @@
+package payroll
+
+type Salaried struct{ MonthlyCents int64 }
+
+type Hourly struct {
+	RateCents int64
+	Hours     int64
+}
+
+type Contractor struct{ InvoiceCents int64 }
+
+func MonthlyCost(staff []any) int64 {
+	var total int64
+	for _, e := range staff {
+		switch v := e.(type) {
+		case Salaried:
+			total += v.MonthlyCents
+		case Hourly:
+			total += v.RateCents * v.Hours
+		case Contractor:
+			total += v.InvoiceCents
+		}
+	}
+	return total
+}

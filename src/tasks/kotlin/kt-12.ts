@@ -4,27 +4,15 @@ import type { Task } from '../../types';
 export default {
   id: 'kt-12',
   language: 'kotlin',
-  title: 'Szyna zdarzeń zamówień',
-  summary: 'Komponent rozsyła zdarzenia zamówień z Kafki do zarejestrowanych listenerów, pomijając duplikaty.',
+  title: 'Urządzenia biurowe',
+  summary: 'Interfejs opisuje urządzenia biurowe (drukowanie, skanowanie, faks), a kolejka wydruku wysyła dokumenty do drukarki.',
   code,
   bugs: [
     {
-      lines: [1, 19],
-      category: 'logika',
-      hint: 'Jak porównywane są dwa obiekty OrderEvent?',
-      description: 'OrderEvent to zwykła klasa, więc == porównuje referencje; ponownie dostarczone zdarzenie po deserializacji nigdy nie jest duplikatem. Porównuj event.id (albo zrób data class).',
-    },
-    {
-      lines: [26],
-      category: 'nie działa',
-      hint: 'Co się stanie przy usuwaniu z listy w trakcie iteracji po niej?',
-      description: 'listeners.remove w pętli for rzuci ConcurrentModificationException. Użyj listeners.removeIf { !it.isActive() } przed pętlą albo iteratora.',
-    },
-    {
-      lines: [29],
-      category: 'logika',
-      hint: 'Co dostaną pozostałe listenery, gdy jeden rzuci wyjątek?',
-      description: 'Wyjątek z jednego listenera przerywa pętlę i kolejne nie dostają zdarzenia. Opakuj onEvent w try/catch z logowaniem błędu.',
+      lines: [3, 5, 6, 11, 12, 21],
+      category: 'SOLID',
+      hint: 'Dlaczego zwykła drukarka musi mieć metodę fax?',
+      description: 'ISP: zbyt szeroki interfejs zmusza OfficePrinter do implementowania scan i fax przez rzucanie wyjątku, a PrintQueue zależy od metod, których nie używa. Rozbij na Printer, Scanner, Fax; MultiFunctionDevice implementuje wszystkie, PrintQueue przyjmuje tylko Printer.',
     },
   ],
 } satisfies Task;

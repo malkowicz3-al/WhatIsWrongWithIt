@@ -1,0 +1,20 @@
+import type { ReactNode } from 'react';
+
+function If({ condition, children }: { condition: boolean; children: ReactNode }) {
+  return condition ? <>{children}</> : null;
+}
+
+export function InboxSummary({ unread, total }: { unread: number; total: number }) {
+  return (
+    <header>
+      <h2>Inbox</h2>
+      <If condition={unread > 0}>
+        <p>You have {unread} unread message{unread > 1 ? '' : 's'}</p>
+      </If>
+      <If condition={unread === 0}>
+        <p>All caught up</p>
+      </If>
+      <small>Total: {total}</small>
+    </header>
+  );
+}

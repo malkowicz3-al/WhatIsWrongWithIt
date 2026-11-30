@@ -1,44 +1,20 @@
-@Entity
-data class Account(
-    @Id val id: Long,
-    val owner: String,
-    val balance: BigDecimal,
-)
+import java.time.Instant
 
-data class TransferRequest(val fromId: Long, val toId: Long, val amount: BigDecimal)
+interface LogSink { fun write(line: String) }
 
-class InsufficientFundsException(id: Long) : RuntimeException("Insufficient funds on account $id")
-
-@Service
-class AccountService(
-    private val accounts: AccountRepository,
-    private val audit: AuditRepository,
+class EventLogger(
+    private val console: LogSink,
+    private val file: LogSink,
 ) {
-    private lateinit var auditUser: String
 
-    fun transferAll(requests: List<TransferRequest>) {
-        requests.forEach { transfer(it.fromId, it.toId, it.amount) }
+    fun log(message: String, isError: Boolean, toFile: Boolean) {
+        val level = if (isError) "ERROR" else "INFO"
+        val line = "${Instant.now()} [$level] $message"
+        if (toFile) file.write(line) else console.write(line)
     }
-
-    @Transactional
-    fun transfer(fromId: Long, toId: Long, amount: BigDecimal) {
-        require(amount > BigDecimal.ZERO) { "Amount must be positive" }
-        require(fromId != toId) { "Cannot transfer to the same account" }
-        val from = accounts.findById(fromId).orElseThrow()
-        val to = accounts.findById(toId).orElseThrow()
-        if (from.balance < amount) throw InsufficientFundsException(fromId)
-        accounts.save(from.copy(balance = from.balance - amount))
-        accounts.save(to.copy(balance = to.balance + amount))
-        audit.save(AuditEntry(user = auditUser, action = "TRANSFER $fromId -> $toId: $amount"))
-    }
-
-    fun accountCount(): Int = accounts.findAll().size
 }
 
-@RestController
-@RequestMapping("/transfers")
-class TransferController(private val service: AccountService) {
-
-    @PostMapping("/batch")
-    fun batch(@RequestBody requests: List<TransferRequest>) = service.transferAll(requests)
+class CheckoutAudit(private val logger: EventLogger) {
+    fun paymentFailed(orderId: Long) = logger.log("Payment failed for order $orderId", true, false)
+    fun orderPlaced(orderId: Long) = logger.log("Order $orderId placed", false, true)
 }

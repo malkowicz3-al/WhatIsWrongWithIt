@@ -1,0 +1,31 @@
+import { useEffect, useState } from 'react';
+
+interface Member {
+  id: number;
+  name: string;
+  role: string;
+}
+
+function MemberRow({ memberId }: { memberId: number }) {
+  const [member, setMember] = useState<Member | null>(null);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    fetch(`/api/members/${memberId}`)
+      .then(r => (r.ok ? r.json() : Promise.reject(r.status)))
+      .then(setMember)
+      .catch(() => setFailed(true));
+  }, [memberId]);
+
+  if (failed) return <li>Unavailable</li>;
+  if (!member) return <li>Loading...</li>;
+  return <li>{member.name} ({member.role})</li>;
+}
+
+export function TeamList({ memberIds }: { memberIds: number[] }) {
+  return (
+    <ul>
+      {memberIds.map(id => <MemberRow key={id} memberId={id} />)}
+    </ul>
+  );
+}

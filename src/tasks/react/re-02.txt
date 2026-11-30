@@ -1,38 +1,35 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type ChangeEvent } from 'react';
 
-export function RegisterForm({ onRegistered }: { onRegistered: (userId: string) => void }) {
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [error, setError] = useState<string | null>(null);
+interface User {
+  id: number;
+  name: string;
+  email: string;
+  phone: string;
+}
 
-  async function handleSubmit(event: FormEvent) {
-    event.preventDefault();
-    if (password.length <= 8) {
-      setError('Password must be at least 8 characters');
-      return;
-    }
-    setError(null);
-    const res = await fetch('/api/register', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email, password }),
-    });
-    const data = await res.json();
-    onRegistered(data.userId);
-  }
+export function EditProfile({ userId, onSave }: { userId: number; onSave: (user: User) => void }) {
+  const [user, setUser] = useState<User | null>(null);
+  const [error, setError] = useState(false);
+
+  useEffect(() => {
+    fetch('/api/users')
+      .then(r => (r.ok ? r.json() : Promise.reject(r.status)))
+      .then((users: User[]) => setUser(users.find(u => u.id === userId) ?? null))
+      .catch(() => setError(true));
+  }, [userId]);
+
+  const handleNameChange = (e: ChangeEvent<HTMLInputElement>) => setUser(u => u && { ...u, name: e.target.value });
+  const handleEmailChange = (e: ChangeEvent<HTMLInputElement>) => setUser(u => u && { ...u, email: e.target.value });
+  const handlePhoneChange = (e: ChangeEvent<HTMLInputElement>) => setUser(u => u && { ...u, phone: e.target.value });
+  if (error) return <p>Could not load the profile.</p>;
+  if (!user) return <p>Loading...</p>;
 
   return (
-    <form onSubmit={handleSubmit}>
-      <label>
-        Email
-        <input type="email" value={email} />
-      </label>
-      <label>
-        Password
-        <input type="password" value={password} onChange={e => setPassword(e.target.value)} />
-      </label>
-      {error && <p role="alert">{error}</p>}
-      <button type="submit">Create account</button>
+    <form onSubmit={e => { e.preventDefault(); onSave(user); }}>
+      <label>Name <input value={user.name} onChange={handleNameChange} /></label>
+      <label>Email <input value={user.email} onChange={handleEmailChange} /></label>
+      <label>Phone <input value={user.phone} onChange={handlePhoneChange} /></label>
+      <button>Save</button>
     </form>
   );
 }

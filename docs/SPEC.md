@@ -24,7 +24,7 @@ i mówi, gdzie są. Rekruter w drugim oknie widzi wszystkie błędy z opisami.
 type Language = 'kotlin' | 'go' | 'react';
 interface Bug {
   lines: number[];          // 1-based, numery linii w `code`
-  category: 'logika' | 'wydajność' | 'nie działa' | 'bezpieczeństwo' | 'współbieżność';
+  category: 'SOLID' | 'DRY' | 'KISS' | 'Clean Code' | 'wydajność' | 'logika';
   hint: string;             // krótka podpowiedź do przeczytania kandydatowi
   description: string;      // co jest nie tak i jak poprawić (zwięźle)
 }
@@ -34,7 +34,7 @@ interface Task {
   title: string;            // neutralny tytuł, NIE zdradza błędu
   summary: string;          // jedno zdanie: co ten kod robi
   code: string;             // bez znaczników błędów, bez komentarzy zdradzających błąd
-  bugs: Bug[];              // 2–4
+  bugs: Bug[];              // 1–2
 }
 ```
 
@@ -42,16 +42,18 @@ Jedno zadanie = jeden plik TS w `src/tasks/<language>/`. Kod jako template strin
 
 ## Baza zadań
 
-- 15 zadań na język (Kotlin, Go, React) = 45. Każde 20–60 linii, 2–4 proste błędy (do znalezienia w kilka minut), mieszanka kategorii.
-- **Kotlin:** backend w stylu Spring (repository/service/controller, N+1, filtrowanie w pamięci zamiast zapytania np. `findAll().filter { it.id == id }` zamiast `findById`, transakcje), null safety / `!!`, kolekcje, `data class`, coroutines (blokowanie w coroutine, GlobalScope, brak await). Bez Androida.
-- **Go:** ignorowane błędy, `defer` w pętli, mapa zapisywana z wielu goroutine, wycieki goroutine, zapis do nil mapy, `http.Get` bez timeoutu i bez `Body.Close`, warstwy repository/service jak w Kotlinie. NIE używać pułapki ze zmienną pętli (naprawiona w Go 1.22).
-- **React:** TSX z hookami — zależności `useEffect`, brak `key`, mutowanie stanu, stale closure, brak cleanupu, niepotrzebne re-rendery, fetch bez obsługi błędów/wyścigów.
-- Kod ma wyglądać realistycznie i kompilować się poza celowymi błędami. Żadnych komentarzy typu `// BUG`.
+- 30 zadań na język (losowanie z puli). Każde 10–35 linii, 1–2 błędy — jedno zadanie = jedna-dwie konkretne rzeczy do znalezienia.
+- **Profil treści:** OCZYWISTE błędy projektowe i implementacyjne, widoczne po samym przeczytaniu kodu — SOLID, DRY, KISS, Clean Code, oczywista wydajność i logika. Każdy błąd czytelny dla mid-developera w ~30 s. Bez wiedzy specjalistycznej (JPA, kryptografia, path traversal) i bez subtelnych pułapek bezpieczeństwa/współbieżności.
+- Błąd obejmujący kilka linii → `lines` = linie, które kandydat naturalnie wskaże (nie cały blok). Linie różnych błędów się nie pokrywają. `description` zaczyna się od nazwy zasady, gdy pasuje (np. „SRP: …”).
+- **Kotlin:** serwisy/klasy domenowe — metoda-kombajn (SRP), if-y na typ (OCP), `new` zależności w środku (DIP), stringi-kody, magiczne liczby, flagi Boolean, `findAll().filter` zamiast `findById`.
+- **Go:** serwisy, handlery, struktury — stringi-kody zamiast `error`, za szeroki interfejs (ISP), twarde zależności, zagnieżdżone if-y (KISS), powielona obsługa błędów.
+- **React:** TSX — komponent-kombajn, powielone handlery, logika biznesowa w JSX, prop drilling, nadmiarowy stan, zagnieżdżone ternary, magiczne wartości, filtrowanie/sortowanie dużej listy w każdym renderze, fetch całej listy dla jednego elementu.
+- Poza celowymi błędami kod sensowny i bez innych oczywistych problemów (żeby nie było fałszywych alarmów). Żadnych komentarzy zdradzających błąd, tytuł neutralny.
 
 ## Testy
 
 - Logika punktacji: trafione / pominięte / fałszywe alarmy.
-- Walidacja całej bazy: unikalne ID, prefiks ID zgodny z językiem, numery linii w zakresie `code`, 2–4 błędy, niepuste pola.
+- Walidacja całej bazy: unikalne ID, prefiks ID zgodny z językiem, numery linii w zakresie `code`, 10–35 linii, 1–2 błędy, niepuste pola.
 
 ## Kierunek wizualny
 

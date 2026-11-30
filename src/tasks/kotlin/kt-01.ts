@@ -4,27 +4,21 @@ import type { Task } from '../../types';
 export default {
   id: 'kt-01',
   language: 'kotlin',
-  title: 'Serwis klientów',
-  summary: 'Serwis Spring pobiera klienta po ID, buduje jego nazwę wyświetlaną i listę e-maili aktywnych klientów.',
+  title: 'Cena zamówienia',
+  summary: 'Serwis wczytuje zamówienie po ID i liczy jego kwotę z rabatem zależnym od typu klienta.',
   code,
   bugs: [
     {
-      lines: [19],
-      category: 'wydajność',
-      hint: 'Ile wierszy z bazy trzeba wczytać, żeby znaleźć jednego klienta?',
-      description: 'findAll().filter { it.id == id } ładuje całą tabelę do pamięci. Użyj repository.findById(id).orElseThrow { CustomerNotFoundException(id) }.',
+      lines: [4, 16, 17, 18],
+      category: 'SOLID',
+      hint: 'Co trzeba zmienić, gdy dojdzie nowy typ klienta?',
+      description: 'OCP: każdy nowy typ klienta to kolejna gałąź when i edycja serwisu, a typ jest zwykłym stringiem. Użyj enum CustomerType z polem discount (albo strategii rabatu) — serwis bierze order.customerType.discount.',
     },
     {
-      lines: [24],
-      category: 'nie działa',
-      hint: 'Co, jeśli klient nie ustawił pseudonimu?',
-      description: 'nickname jest nullable, więc !! rzuci NullPointerException. Użyj customer.nickname?.trim() ?: customer.email.',
-    },
-    {
-      lines: [28],
+      lines: [14],
       category: 'wydajność',
-      hint: 'Gdzie odbywa się filtrowanie aktywnych klientów?',
-      description: 'Filtrowanie w pamięci po findAll(). Dodaj zapytanie w repozytorium, np. fun findByActiveTrue(): List<Customer>.',
+      hint: 'Ile zamówień trzeba wczytać, żeby znaleźć jedno?',
+      description: 'Wydajność: findAll().first ładuje wszystkie zamówienia do pamięci. Repozytorium ma findById — użyj repo.findById(orderId) (z obsługą braku zamówienia).',
     },
   ],
 } satisfies Task;

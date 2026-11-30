@@ -1,0 +1,33 @@
+import { useState } from 'react';
+
+interface Todo {
+  id: number;
+  title: string;
+  done: boolean;
+}
+
+export function TodoList({ initial }: { initial: Todo[] }) {
+  const [todos, setTodos] = useState(initial);
+  const [doneCount, setDoneCount] = useState(initial.filter(t => t.done).length);
+
+  function toggle(id: number) {
+    setTodos(prev => prev.map(t => (t.id === id ? { ...t, done: true } : t)));
+    setDoneCount(c => c + 1);
+  }
+
+  return (
+    <div>
+      <p>{doneCount} / {todos.length} done</p>
+      <ul>
+        {todos.map(t => (
+          <li key={t.id}>
+            <label>
+              <input type="checkbox" checked={t.done} onChange={() => toggle(t.id)} />
+              {t.title}
+            </label>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}

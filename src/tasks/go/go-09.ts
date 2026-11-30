@@ -4,21 +4,21 @@ import type { Task } from '../../types';
 export default {
   id: 'go-09',
   language: 'go',
-  title: 'Ładowanie konfiguracji serwisu',
-  summary: 'Load czyta konfigurację z pliku JSON, nadpisuje ją zmiennymi środowiskowymi i ustawia wartości domyślne.',
+  title: 'Ostatnie zamówienia',
+  summary: 'Serwis zwraca listę ostatnich zamówień z nazwą klienta do wyświetlenia w panelu.',
   code,
   bugs: [
     {
-      lines: [31],
-      category: 'logika',
-      hint: 'Jak wygląda błąd zwracany przez readFile, gdy pliku nie ma?',
-      description: 'readFile opakowuje błąd przez %w, więc porównanie == fs.ErrNotExist nigdy nie jest prawdziwe i domyślna konfiguracja się nie włącza. Użyj errors.Is(err, fs.ErrNotExist).',
+      lines: [23],
+      category: 'wydajność',
+      hint: 'Ile zapytań idzie do bazy przy 50 zamówieniach?',
+      description: 'Zapytanie w pętli (N+1): osobny Get klienta dla każdego zamówienia. Zbierz CustomerID, pobierz klientów jednym zapytaniem (np. GetMany(ctx, ids)) i zbuduj map[string]Customer.',
     },
     {
-      lines: [35, 39, 41],
-      category: 'nie działa',
-      hint: 'Co jest w cfg, gdy readFile zwróci błąd?',
-      description: 'Po zalogowaniu błędu funkcja idzie dalej z cfg == nil i robi panic przy cfg.Port / cfg.DBURL. Zwróć błąd (albo domyślną konfigurację) zamiast kontynuować.',
+      lines: [21, 27],
+      category: 'logika',
+      hint: 'Ile elementów ma views na końcu i jakie są pierwsze?',
+      description: 'make z długością len(orders), a potem append — wynik zaczyna się od len(orders) pustych OrderView. Użyj make([]OrderView, 0, len(orders)) albo przypisuj po indeksie.',
     },
   ],
 } satisfies Task;

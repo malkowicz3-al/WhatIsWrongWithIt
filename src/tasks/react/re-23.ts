@@ -1,0 +1,18 @@
+import code from './re-23.txt?raw';
+import type { Task } from '../../types';
+
+export default {
+  id: 're-23',
+  language: 'react',
+  title: 'Lista członków zespołu',
+  summary: 'Lista pokazuje imiona i role kilkudziesięciu członków zespołu na podstawie ich ID.',
+  code,
+  bugs: [
+    {
+      lines: [14, 28],
+      category: 'wydajność',
+      hint: 'Ile zapytań poleci dla zespołu z 50 osób?',
+      description: 'Wydajność: problem N+1 — każdy wiersz osobno pobiera swojego członka, więc lista z 50 osób to 50 zapytań. Pobierz wszystkich jednym żądaniem w TeamList (np. /api/members?ids=1,2,3) i przekaż do wierszy gotowe obiekty Member.',
+    },
+  ],
+} satisfies Task;

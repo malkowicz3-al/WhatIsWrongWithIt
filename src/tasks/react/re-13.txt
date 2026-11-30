@@ -1,51 +1,31 @@
 import { useState } from 'react';
 
-interface Employee {
-  id: number;
-  name: string;
-  department: string;
-  salary: number;
+interface Settings {
+  newsletter: boolean;
+  darkMode: boolean;
+  language: 'pl' | 'en';
 }
 
-type SortKey = 'name' | 'department' | 'salary';
+export function SettingsPanel({ initial, onSave }: { initial: Settings; onSave: (s: Settings) => void }) {
+  const [d, setD] = useState(initial);
 
-export function EmployeeTable({ employees }: { employees: Employee[] }) {
-  const [sortKey, setSortKey] = useState<SortKey>('name');
-  const [selected, setSelected] = useState<Set<number>>(new Set());
-
-  const rows = [...employees].sort((a, b) => (a[sortKey] > b[sortKey] ? 1 : 0));
-
-  function toggle(index: number) {
-    setSelected(prev => {
-      const next = new Set(prev);
-      if (next.has(index)) next.delete(index);
-      else next.add(index);
-      return next;
-    });
+  function h(k: keyof Settings, v: Settings[keyof Settings]) {
+    setD(prev => ({ ...prev, [k]: v }));
   }
 
   return (
-    <table>
-      <thead>
-        <tr>
-          <th />
-          <th onClick={() => setSortKey('name')}>Name</th>
-          <th onClick={() => setSortKey('department')}>Department</th>
-          <th onClick={() => setSortKey('salary')}>Salary</th>
-        </tr>
-      </thead>
-      <tbody>
-        {rows.map((e, index) => (
-          <tr key={index}>
-            <td>
-              <input type="checkbox" checked={selected.has(index)} onChange={() => toggle(index)} />
-            </td>
-            <td>{e.name}</td>
-            <td>{e.department}</td>
-            <td>{e.salary}</td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
+    <form onSubmit={e => { e.preventDefault(); onSave(d); }}>
+      <label>
+        <input type="checkbox" checked={d.newsletter} onChange={e => h('newsletter', e.target.checked)} /> Newsletter
+      </label>
+      <label>
+        <input type="checkbox" checked={d.darkMode} onChange={e => h('darkMode', e.target.checked)} /> Dark mode
+      </label>
+      <select value={d.language} onChange={e => h('language', e.target.value as Settings['language'])}>
+        <option value="pl">Polski</option>
+        <option value="en">English</option>
+      </select>
+      <button>Save</button>
+    </form>
   );
 }

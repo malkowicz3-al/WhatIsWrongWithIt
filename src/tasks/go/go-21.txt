@@ -1,0 +1,25 @@
+package tax
+
+type Calculator interface {
+	Calculate(amountCents int64) int64
+}
+
+type CalculatorFactory interface {
+	Create() Calculator
+}
+
+type flatCalculatorFactory struct{ ratePercent int64 }
+
+func (f flatCalculatorFactory) Create() Calculator {
+	return flatCalculator{ratePercent: f.ratePercent}
+}
+
+type flatCalculator struct{ ratePercent int64 }
+
+func (c flatCalculator) Calculate(amountCents int64) int64 {
+	return amountCents * c.ratePercent / 100
+}
+
+func NetToGross(f CalculatorFactory, netCents int64) int64 {
+	return netCents + f.Create().Calculate(netCents)
+}

@@ -1,40 +1,17 @@
-@Entity
-data class Coupon(
-    @Id val code: String,
-    val percent: Int,
-    val maxUses: Int,
-    val uses: Int,
-    val minOrderValue: BigDecimal,
-)
+data class Subscriber(val email: String, val name: String)
 
-interface CouponRepository : JpaRepository<Coupon, String>
+interface MailSender { fun send(to: String, subject: String, body: String) }
 
-class InvalidCouponException(code: String) : RuntimeException("Invalid coupon $code")
+class NewsletterService(private val mail: MailSender) {
 
-@Service
-class CouponService(private val coupons: CouponRepository) {
-
-    @Transactional
-    fun apply(code: String, orderTotal: BigDecimal): BigDecimal {
-        val coupon = coupons.findById(code.uppercase()).orElseThrow { InvalidCouponException(code) }
-        if (coupon.uses >= coupon.maxUses) throw InvalidCouponException(code)
-        if (orderTotal < coupon.minOrderValue) throw InvalidCouponException(code)
-
-        coupons.save(coupon.copy(uses = coupon.uses + 1))
-        val discount = orderTotal.multiply(BigDecimal(coupon.percent / 100))
-        return (orderTotal - discount).setScale(2, RoundingMode.HALF_UP)
-    }
-
-    fun isFreeOrder(total: BigDecimal): Boolean = total == BigDecimal.ZERO
-}
-
-@RestController
-@RequestMapping("/coupons")
-class CouponController(private val service: CouponService) {
-
-    @PostMapping("/{code}/apply")
-    fun apply(@PathVariable code: String, @RequestParam total: BigDecimal): Map<String, Any> {
-        val discounted = service.apply(code, total)
-        return mapOf("total" to discounted, "free" to service.isFreeOrder(discounted))
+    fun sendIssue(
+        subject: String,
+        body: String,
+        subscribers: List<Subscriber>,
+        unsubscribed: List<String>,
+    ): Int {
+        val recipients = subscribers.filter { !unsubscribed.contains(it.email) }
+        recipients.forEach { mail.send(it.email, subject, "Hi ${it.name},\n\n$body") }
+        return subscribers.size
     }
 }

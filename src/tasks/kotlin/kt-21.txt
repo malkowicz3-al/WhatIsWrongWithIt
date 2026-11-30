@@ -1,0 +1,18 @@
+import java.math.BigDecimal
+import java.time.LocalDate
+import java.time.temporal.ChronoUnit
+
+data class Room(val number: Int, val pricePerNight: BigDecimal, val capacity: Int)
+data class Stay(val room: Room, val checkIn: LocalDate, val checkOut: LocalDate, val guests: Int)
+
+class StayPricing(private val cityTaxPerGuestNight: BigDecimal) {
+
+    fun total(stay: Stay, includeCityTax: Boolean): BigDecimal {
+        require(stay.guests <= stay.room.capacity) { "Too many guests" }
+        val nights = ChronoUnit.DAYS.between(stay.checkIn, stay.checkOut).toBigDecimal()
+        val guests = stay.guests.toBigDecimal()
+        val roomCost = stay.room.pricePerNight * guests
+        if (!includeCityTax) return roomCost
+        return roomCost + cityTaxPerGuestNight * guests * nights
+    }
+}

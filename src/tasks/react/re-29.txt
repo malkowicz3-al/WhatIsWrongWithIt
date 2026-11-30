@@ -1,0 +1,18 @@
+interface Person {
+  id: number;
+  name: string;
+  birthMonth: number;
+}
+
+export function BirthdaysThisMonth({ people }: { people: Person[] }) {
+  const currentMonth = new Date().getMonth();
+  const celebrating = people.filter(p => p.birthMonth === currentMonth);
+
+  if (celebrating.length === 0) return <p>No birthdays this month.</p>;
+
+  return (
+    <ul>
+      {celebrating.map(p => <li key={p.id}>{p.name}</li>)}
+    </ul>
+  );
+}

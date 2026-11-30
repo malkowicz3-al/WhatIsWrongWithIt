@@ -1,0 +1,28 @@
+import java.time.LocalDate
+
+data class Subscription(val userId: Long, val status: String, val renewsAt: LocalDate)
+
+interface SubscriptionRepository {
+    fun findDueForRenewal(date: LocalDate): List<Subscription>
+    fun save(subscription: Subscription)
+}
+
+interface BillingGateway { fun charge(userId: Long): Boolean }
+
+class RenewalJob(
+    private val subscriptions: SubscriptionRepository,
+    private val billing: BillingGateway,
+) {
+
+    fun run(today: LocalDate) {
+        for (sub in subscriptions.findDueForRenewal(today)) {
+            if (sub.status != "ACTIVE") continue
+            val renewed = if (billing.charge(sub.userId)) {
+                sub.copy(renewsAt = sub.renewsAt.plusMonths(1))
+            } else {
+                sub.copy(status = "PAST_DUE")
+            }
+            subscriptions.save(renewed)
+        }
+    }
+}

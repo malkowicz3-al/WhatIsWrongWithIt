@@ -1,42 +1,14 @@
-@Entity
-data class Order(
-    @Id @GeneratedValue val id: Long = 0,
-    val customerId: Long,
-    val status: OrderStatus,
-    @ElementCollection val lines: List<OrderLine> = emptyList(),
-)
+data class Employee(val name: String, val department: String, val salary: Int)
 
-interface OrderRepository : JpaRepository<Order, Long> {
-    fun findByStatus(status: OrderStatus): List<Order>
-}
+class PayrollStats(private val employees: List<Employee>) {
 
-@Embeddable
-data class OrderLine(val productId: Long, val quantity: Int)
-
-data class OrderView(val orderId: Long, val customerName: String)
-
-@Service
-class OrderService(
-    private val orders: OrderRepository,
-    private val customers: CustomerRepository,
-    private val stock: StockRepository,
-) {
-
-    fun pendingOrders(): List<OrderView> =
-        orders.findByStatus(OrderStatus.PENDING).map { order ->
-            val customer = customers.findById(order.customerId).orElseThrow()
-            OrderView(order.id, customer.name)
-        }
-
-    fun placeOrder(customerId: Long, lines: List<OrderLine>): Order {
-        val order = orders.save(Order(customerId = customerId, status = OrderStatus.PENDING, lines = lines))
-        for (i in 0..lines.size) {
-            val line = lines[i]
-            val item = stock.findByProductId(line.productId)
-                ?: throw IllegalStateException("No stock for product ${line.productId}")
-            require(item.quantity >= line.quantity) { "Not enough stock" }
-            stock.save(item.copy(quantity = item.quantity - line.quantity))
-        }
-        return order
+    fun averageSalary(department: String): Double {
+        val inDepartment = employees.filter { it.department == department }
+        if (inDepartment.isEmpty()) return 0.0
+        return inDepartment.sumOf { it.salary }.toDouble() / employees.size
     }
+
+    fun highestPaid(): Employee? = employees.sortedByDescending { it.salary }.firstOrNull()
+
+    fun headcount(department: String): Int = employees.count { it.department == department }
 }

@@ -1,50 +1,31 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 
-interface Product {
-  id: string;
+interface CartItem {
+  id: number;
   name: string;
   price: number;
+  qty: number;
 }
 
-export function ProductSearch() {
-  const [query, setQuery] = useState('');
-  const [results, setResults] = useState<Product[]>([]);
-  const [loading, setLoading] = useState(false);
+export function Cart({ initialItems }: { initialItems: CartItem[] }) {
+  const [items, setItems] = useState(initialItems);
 
-  useEffect(async () => {
-    if (query.length < 2) {
-      setResults([]);
-      return;
-    }
-    setLoading(true);
-    try {
-      const res = await fetch(`/api/products?q=${query}`);
-      if (res.ok) {
-        setResults(await res.json());
-      }
-    } catch (err) {
-      console.error('Search failed', err);
-    } finally {
-      setLoading(false);
-    }
-  }, [query]);
+  function remove(id: number) {
+    setItems(prev => prev.filter(i => i.id === id));
+  }
+
+  const net = items.reduce((sum, i) => sum + i.price * i.qty, 0);
 
   return (
     <div>
-      <input
-        type="search"
-        value={query}
-        onChange={e => setQuery(e.target.value)}
-        placeholder="Search products"
-      />
-      {loading && <span>Loading...</span>}
       <ul>
-        {results.map(p => (
-          <li key={p.id}>
-            {p.name}: {p.price.toFixed(2)} PLN
+        {items.map(i => (
+          <li key={i.id}>
+            {i.name} x{i.qty} <button onClick={() => remove(i.id)}>Remove</button>
           </li>
         ))}
       </ul>
+      <p>To pay: {(net * 1.23 + (net > 200 ? 0 : 15)).toFixed(2)} PLN</p>
     </div>
   );
 }

@@ -1,0 +1,29 @@
+import { useState, type FormEvent } from 'react';
+
+interface Address {
+  street: string;
+  city: string;
+  zip: string;
+}
+
+export function AddressForm({ onSubmit }: { onSubmit: (address: Address) => void }) {
+  const [address, setAddress] = useState<Address>({ street: '', city: '', zip: '' });
+
+  function update(field: keyof Address, value: string) {
+    setAddress(prev => ({ ...prev, [field]: value }));
+  }
+
+  function handleSubmit(e: FormEvent) {
+    e.preventDefault();
+    onSubmit(address);
+  }
+
+  return (
+    <form onSubmit={handleSubmit}>
+      <label>Street <input value={address.street} onChange={e => update('street', e.target.value)} /></label>
+      <label>City <input value={address.city} onChange={e => update('street', e.target.value)} /></label>
+      <label>ZIP <input value={address.zip} onChange={e => update('zip', e.target.value)} /></label>
+      <button>Save</button>
+    </form>
+  );
+}

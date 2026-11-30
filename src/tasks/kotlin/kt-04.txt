@@ -1,34 +1,19 @@
-data class ProductRow(val id: Long, val name: String, val price: BigDecimal, val createdAt: Instant)
+data class Product(val id: Long, val name: String, val stock: Int)
+data class OrderLine(val productId: Long, val qty: Int)
 
-@Repository
-class ProductSearchRepository(private val jdbc: JdbcTemplate) {
-
-    private val mapper = RowMapper { rs, _ ->
-        ProductRow(
-            id = rs.getLong("id"),
-            name = rs.getString("name"),
-            price = rs.getBigDecimal("price"),
-            createdAt = rs.getTimestamp("created_at").toInstant(),
-        )
-    }
-
-    fun searchByName(phrase: String): List<ProductRow> =
-        jdbc.query("SELECT * FROM products WHERE name LIKE '%$phrase%'", mapper)
-
-    fun findAll(): List<ProductRow> =
-        jdbc.query("SELECT * FROM products", mapper)
+interface ProductRepository {
+    fun findById(id: Long): Product?
+    fun findAllById(ids: Collection<Long>): List<Product>
 }
 
-@Service
-class ProductSearchService(private val repository: ProductSearchRepository) {
+class StockChecker(private val products: ProductRepository) {
 
-    fun newest(limit: Int): List<ProductRow> =
-        repository.findAll()
-            .sortedBy { it.createdAt }
-            .take(limit)
-
-    fun search(phrase: String): List<ProductRow> {
-        if (phrase.isBlank()) return emptyList()
-        return repository.searchByName(phrase.trim())
+    fun missingItems(lines: List<OrderLine>): List<String> {
+        val missing = mutableListOf<String>()
+        for (line in lines) {
+            val product = products.findById(line.productId) ?: error("Unknown product ${line.productId}")
+            if (product.stock <= line.qty) missing += product.name
+        }
+        return missing
     }
 }

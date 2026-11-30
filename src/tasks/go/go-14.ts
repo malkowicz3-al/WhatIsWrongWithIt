@@ -4,27 +4,21 @@ import type { Task } from '../../types';
 export default {
   id: 'go-14',
   language: 'go',
-  title: 'Import kontaktów z CSV',
-  summary: 'Handler HTTP wczytuje plik CSV z kontaktami, odrzuca złe wiersze i zapisuje resztę.',
+  title: 'Mail powitalny',
+  summary: 'WelcomeService wysyła mail powitalny do listy nowo zarejestrowanych użytkowników.',
   code,
   bugs: [
     {
-      lines: [25, 27],
-      category: 'bezpieczeństwo',
-      hint: 'Jak duży plik może wysłać klient?',
-      description: 'ReadAll czyta całe body bez limitu do pamięci — wielki upload wyczerpie RAM (DoS). Ogranicz: r.Body = http.MaxBytesReader(w, r.Body, 10<<20).',
+      lines: [13],
+      category: 'SOLID',
+      hint: 'Skąd serwis bierze mailera i jak to przetestować?',
+      description: 'DIP: serwis sam tworzy konkretny SMTP mailer z adresem na sztywno (do tego w każdej iteracji). Wstrzyknij interfejs Mailer jako pole WelcomeService, tworzone raz przy starcie aplikacji.',
     },
     {
-      lines: [35],
-      category: 'nie działa',
-      hint: 'Co, jeśli plik jest pusty?',
-      description: 'Dla pustego CSV records[1:] powoduje panic: slice bounds out of range. Sprawdź len(records) == 0 i zwróć 400.',
-    },
-    {
-      lines: [37],
+      lines: [9],
       category: 'wydajność',
-      hint: 'Ile alokacji robi += na stringu w pętli?',
-      description: 'Konkatenacja stringów w pętli kopiuje cały raport przy każdym złym wierszu (O(n²)). Użyj strings.Builder.',
+      hint: 'Ile zapytań idzie do repozytorium przy 500 użytkownikach?',
+      description: 'Zapytanie w pętli (N+1): osobny Get dla każdego ID. Pobierz użytkowników jednym wywołaniem, np. s.users.GetMany(userIDs), i iteruj po wyniku.',
     },
   ],
 } satisfies Task;

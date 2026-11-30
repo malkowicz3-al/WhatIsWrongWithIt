@@ -1,56 +1,24 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 
-interface Article {
-  id: number;
-  title: string;
-}
+type Tab = 'overview' | 'specs' | 'reviews';
 
-const PAGE_SIZE = 20;
-
-export function ArticleList({ category }: { category: string }) {
-  const [page, setPage] = useState(1);
-  const [articles, setArticles] = useState<Article[]>([]);
-  const [total, setTotal] = useState(0);
-  const [pages, setPages] = useState(1);
-
-  useEffect(() => {
-    setPage(1);
-  }, [category]);
-
-  useEffect(() => {
-    let cancelled = false;
-    fetch(`/api/articles?category=${encodeURIComponent(category)}&page=${page}&size=${PAGE_SIZE}`)
-      .then(res => {
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        return res.json();
-      })
-      .then(data => {
-        if (cancelled) return;
-        setArticles(data.items);
-        setTotal(data.total);
-      })
-      .catch(err => console.error('Failed to load articles', err));
-    return () => {
-      cancelled = true;
-    };
-  }, [category]);
-
-  setPages(Math.ceil(total / PAGE_SIZE));
+export function ProductTabs({ content }: { content: Record<Tab, string> }) {
+  const [active, setActive] = useState<Tab>('overview');
 
   return (
     <div>
-      <ul>
-        {articles.map(a => (
-          <li key={a.id}>{a.title}</li>
-        ))}
-      </ul>
-      <button disabled={page === 1} onClick={() => setPage(page - 1)}>
-        Previous
-      </button>
-      <span>
-        Page {page} of {pages}
-      </span>
-      <button onClick={() => setPage(page + 1)}>Next</button>
+      <div role="tablist">
+        <button role="tab" aria-selected={active === 'overview'} onClick={() => setActive('overview')}>
+          Overview
+        </button>
+        <button role="tab" aria-selected={active === 'specs'} onClick={() => setActive('specs')}>
+          Specs
+        </button>
+        <button role="tab" aria-selected={active === 'reviews'} onClick={() => setActive('reviews')}>
+          Reviews
+        </button>
+      </div>
+      <div role="tabpanel">{content[active]}</div>
     </div>
   );
 }

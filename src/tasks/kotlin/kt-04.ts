@@ -4,27 +4,21 @@ import type { Task } from '../../types';
 export default {
   id: 'kt-04',
   language: 'kotlin',
-  title: 'Wyszukiwarka produktów',
-  summary: 'Repozytorium JdbcTemplate i serwis zwracają produkty pasujące do frazy oraz najnowsze produkty.',
+  title: 'Sprawdzenie stanów magazynowych',
+  summary: 'Przed realizacją zamówienia klasa zwraca nazwy produktów, których stan w magazynie nie wystarcza na zamówioną ilość.',
   code,
   bugs: [
     {
-      lines: [16],
-      category: 'bezpieczeństwo',
-      hint: 'Skąd pochodzi phrase i jak trafia do SQL?',
-      description: 'SQL injection: fraza od użytkownika wklejona w zapytanie. Użyj parametru: "... WHERE name LIKE ?" i przekaż "%$phrase%" jako argument.',
-    },
-    {
-      lines: [26],
+      lines: [13, 14],
       category: 'wydajność',
-      hint: 'Ile wierszy trzeba wczytać, żeby pokazać 10 najnowszych?',
-      description: 'Cała tabela ładowana do pamięci i sortowana w aplikacji. Zrób osobne zapytanie z ORDER BY created_at DESC LIMIT ?.',
+      hint: 'Ile zapytań do repozytorium wykona zamówienie ze 100 pozycjami?',
+      description: 'Wydajność: zapytanie w pętli (N+1) — osobne findById dla każdej pozycji. Pobierz wszystko jednym findAllById(lines.map { it.productId }) i zbuduj mapę associateBy { it.id }.',
     },
     {
-      lines: [27],
+      lines: [15],
       category: 'logika',
-      hint: 'W jakiej kolejności sortuje sortedBy?',
-      description: 'sortedBy sortuje rosnąco, więc take(limit) zwraca najstarsze produkty. Potrzebne sortedByDescending (albo ORDER BY ... DESC w SQL).',
+      hint: 'Co się stanie, gdy na stanie jest dokładnie tyle sztuk, ile zamówiono?',
+      description: 'Logika (off-by-one): warunek <= uznaje za brakujący produkt, którego jest dokładnie tyle, ile trzeba. Powinno być product.stock < line.qty.',
     },
   ],
 } satisfies Task;

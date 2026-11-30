@@ -4,27 +4,15 @@ import type { Task } from '../../types';
 export default {
   id: 're-13',
   language: 'react',
-  title: 'Tabela pracowników',
-  summary: 'Tabela pracowników sortowana po klikniętej kolumnie, z możliwością zaznaczania wierszy.',
+  title: 'Ustawienia konta',
+  summary: 'Panel ustawień pozwala włączyć newsletter, tryb ciemny i wybrać język, a potem zapisać zmiany.',
   code,
   bugs: [
     {
-      lines: [16],
-      category: 'logika',
-      hint: 'Co zwraca komparator, gdy a jest mniejsze od b?',
-      description: 'Komparator nigdy nie zwraca wartości ujemnej, więc sortowanie jest niepoprawne. Dla liczb a - b, dla tekstów a.localeCompare(b).',
-    },
-    {
-      lines: [39],
-      category: 'wydajność',
-      hint: 'Jak React dopasuje wiersze po zmianie sortowania?',
-      description: 'Indeks jako key przy sortowanej liście — React uzgadnia wiersze po pozycji, przepisuje je i myli stan DOM. Użyj key={e.id}.',
-    },
-    {
-      lines: [41],
-      category: 'logika',
-      hint: 'Zaznacz pracownika i zmień sortowanie — kto jest zaznaczony?',
-      description: 'Zaznaczenie trzymane po indeksie wiersza, więc po zmianie sortowania wskazuje innych pracowników. Przechowuj e.id: selected.has(e.id), toggle(e.id).',
+      lines: [10, 12, 13, 17, 19, 22, 24],
+      category: 'Clean Code',
+      hint: 'Co oznaczają d, h, k i v?',
+      description: 'Clean Code: nic nie mówiące nazwy — d, setD, h, k, v. Nazwij je settings, setSettings, updateSetting(key, value), żeby kod czytał się bez zgadywania.',
     },
   ],
 } satisfies Task;

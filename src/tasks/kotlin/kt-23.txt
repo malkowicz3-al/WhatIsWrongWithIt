@@ -1,0 +1,19 @@
+data class Score(val player: String, val points: Int)
+
+class Leaderboard {
+
+    fun top(scores: List<Score>, limit: Int): List<Score> {
+        val bestPerPlayer = scores
+            .groupBy { it.player }
+            .map { (_, list) -> list.maxBy { it.points } }
+        return bestPerPlayer.sortedBy { it.points }.take(limit)
+    }
+
+    fun newPlayers(today: List<Score>, known: List<String>): List<String> {
+        val result = mutableListOf<String>()
+        for (score in today) {
+            if (!known.contains(score.player) && !result.contains(score.player)) result += score.player
+        }
+        return result
+    }
+}

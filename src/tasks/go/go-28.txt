@@ -1,0 +1,21 @@
+package events
+
+import "errors"
+
+var ErrInvalidRegistration = errors.New("invalid registration")
+
+type Registrations struct{ repo Repository }
+
+func (r *Registrations) Register(eventID int, firstName, lastName, email, phone, company string) error {
+	if email != "" {
+		if firstName != "" {
+			if lastName != "" {
+				return r.repo.Save(Attendee{
+					EventID: eventID, FirstName: firstName, LastName: lastName,
+					Email: email, Phone: phone, Company: company,
+				})
+			}
+		}
+	}
+	return ErrInvalidRegistration
+}

@@ -1,49 +1,26 @@
-package webhook
+package weather
 
 import (
-	"database/sql"
-	"encoding/json"
 	"net/http"
-	"os"
+	"time"
 )
 
-type event struct {
-	OrderID string `json:"order_id"`
-	Status  string `json:"status"`
+type Client struct {
+	baseURL   string
+	apiKey    string
+	userAgent string
+	region    string
+	retries   int
+	http      *http.Client
 }
 
-type Handler struct {
-	DB *sql.DB
-}
-
-func (h *Handler) Payment(w http.ResponseWriter, r *http.Request) {
-	if r.Header.Get("X-Webhook-Token") != os.Getenv("WEBHOOK_TOKEN") {
-		http.Error(w, "unauthorized", http.StatusUnauthorized)
-		return
+func NewClient(baseURL, apiKey, userAgent, region string, retries int, timeout time.Duration) *Client {
+	return &Client{
+		baseURL:   baseURL,
+		apiKey:    userAgent,
+		userAgent: apiKey,
+		region:    region,
+		retries:   retries,
+		http:      &http.Client{Timeout: timeout},
 	}
-
-	var ev event
-	if err := json.NewDecoder(r.Body).Decode(&ev); err != nil {
-		http.Error(w, "invalid body", http.StatusBadRequest)
-		return
-	}
-
-	tx, err := h.DB.BeginTx(r.Context(), nil)
-	if err != nil {
-		http.Error(w, "db error", http.StatusInternalServerError)
-		return
-	}
-
-	if _, err := tx.Exec("UPDATE orders SET status = $1 WHERE id = $2", ev.Status, ev.OrderID); err != nil {
-		http.Error(w, "update failed", http.StatusInternalServerError)
-		return
-	}
-	if _, err := tx.Exec("INSERT INTO payment_events (order_id, status) VALUES ($1, $2)", ev.OrderID, ev.Status); err != nil {
-		tx.Rollback()
-		http.Error(w, "insert failed", http.StatusInternalServerError)
-		return
-	}
-	tx.Commit()
-
-	w.WriteHeader(http.StatusOK)
 }

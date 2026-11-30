@@ -1,50 +1,26 @@
-package syncer
+package inventory
 
-import (
-	"context"
-	"log"
-	"time"
-)
-
-type Source interface {
-	Pull(ctx context.Context) ([]string, error)
+type Product struct {
+	SKU   string
+	Stock int
 }
 
-type Syncer struct {
-	src      Source
-	updates  chan string
-	interval time.Duration
+type Line struct {
+	SKU string
+	Qty int
 }
 
-func (s *Syncer) Run(ctx context.Context) {
-	ticker := time.NewTicker(s.interval)
-	defer ticker.Stop()
-	for {
-		select {
-		case <-ticker.C:
-			items, err := s.src.Pull(ctx)
-			if err != nil {
-				log.Printf("pull: %v", err)
+func Shortages(stock []Product, order []Line) []Line {
+	var short []Line
+	for _, l := range order {
+		for _, p := range stock {
+			if p.SKU != l.SKU {
 				continue
 			}
-			for _, it := range items {
-				s.updates <- it
+			if p.Stock > l.Qty {
+				short = append(short, l)
 			}
-		case <-ctx.Done():
-			return
 		}
 	}
-}
-
-func (s *Syncer) Consume(handle func(string)) {
-	idle := time.NewTimer(30 * time.Second)
-	for {
-		select {
-		case it := <-s.updates:
-			handle(it)
-		case <-idle.C:
-			log.Println("no updates for 30s")
-		}
-		idle.Reset(30 * time.Second)
-	}
+	return short
 }

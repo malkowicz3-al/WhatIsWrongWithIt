@@ -4,27 +4,15 @@ import type { Task } from '../../types';
 export default {
   id: 'kt-11',
   language: 'kotlin',
-  title: 'Raport sprzedaży',
-  summary: 'Serwis coroutines pobiera sprzedaż i zwroty z zewnętrznych usług, liczy zamówienia i zapisuje dzienny raport.',
+  title: 'Przelewy między kontami',
+  summary: 'Konto pozwala wpłacać i wypłacać środki, lokata jest jego podklasą, a serwis przelewów przenosi kwotę z jednego konta na drugie.',
   code,
   bugs: [
     {
-      lines: [16, 17],
-      category: 'wydajność',
-      hint: 'Czy te dwa zapytania wykonują się równolegle?',
-      description: 'async { ... }.await() od razu czeka, więc wywołania idą po kolei. Uruchom oba async, a await wywołaj dopiero przy budowaniu raportu.',
-    },
-    {
-      lines: [22, 25],
-      category: 'współbieżność',
-      hint: 'Ile korutyn naraz modyfikuje count i na jakim dispatcherze?',
-      description: 'count += z wielu korutyn na Dispatchers.Default to wyścig i gubione wartości. Zwracaj wyniki z async i zsumuj awaitAll().sum().',
-    },
-    {
-      lines: [33],
-      category: 'współbieżność',
-      hint: 'Co robi runBlocking wewnątrz funkcji suspend?',
-      description: 'runBlocking blokuje bieżący wątek i może zakleszczyć dispatcher. Użyj withContext(Dispatchers.IO) { reports.save(...) }.',
+      lines: [17, 18, 19],
+      category: 'SOLID',
+      hint: 'Co się stanie, gdy TransferService dostanie lokatę jako konto źródłowe?',
+      description: 'LSP: FixedDepositAccount nie da się użyć tam, gdzie oczekiwane jest Account — withdraw rzuca wyjątek, więc kod działający na Account wybucha. Lokata nie powinna dziedziczyć wypłacalnego konta: wydziel interfejs Withdrawable (implementuje go tylko zwykłe konto) albo osobną hierarchię.',
     },
   ],
 } satisfies Task;

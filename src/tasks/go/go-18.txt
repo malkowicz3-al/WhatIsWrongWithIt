@@ -1,0 +1,18 @@
+package ledger
+
+type Entry struct {
+	Income      bool
+	AmountCents int64
+}
+
+func Calc(l []Entry) (int64, int64) {
+	var a, b int64
+	for _, x := range l {
+		if x.Income {
+			a += x.AmountCents
+		} else {
+			b += x.AmountCents
+		}
+	}
+	return a, b
+}

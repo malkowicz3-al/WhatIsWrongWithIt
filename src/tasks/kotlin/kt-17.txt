@@ -1,0 +1,18 @@
+import java.time.Instant
+
+data class AuditEvent(val userId: Long, val action: String, val at: Instant)
+
+class ActivityReport {
+
+    fun proc(l: List<AuditEvent>, d: Instant): Map<Long, Int> {
+        val tmp = l.filter { it.at.isAfter(d) }
+        val res = tmp.groupingBy { it.userId }.eachCount()
+        return res
+    }
+
+    fun topUsers(events: List<AuditEvent>, since: Instant, limit: Int): List<Long> =
+        proc(events, since).entries.sortedByDescending { it.value }.take(limit).map { it.key }
+
+    private fun formatLegacy(event: AuditEvent): String =
+        "${event.userId};${event.action};${event.at.toEpochMilli()}"
+}

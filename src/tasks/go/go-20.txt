@@ -1,0 +1,22 @@
+package payments
+
+import "os"
+
+type PaymentService struct {
+	orders OrderRepository
+}
+
+func (s *PaymentService) Pay(orderID string, card Card) string {
+	order, err := s.orders.Get(orderID)
+	if err != nil {
+		return "order_not_found"
+	}
+	gateway := NewStripeGateway(os.Getenv("STRIPE_KEY"))
+	if err := gateway.Charge(card, order.TotalCents); err != nil {
+		return "payment_failed"
+	}
+	if err := s.orders.MarkPaid(orderID); err != nil {
+		return "update_failed"
+	}
+	return "ok"
+}

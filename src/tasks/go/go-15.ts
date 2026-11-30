@@ -4,27 +4,21 @@ import type { Task } from '../../types';
 export default {
   id: 'go-15',
   language: 'go',
-  title: 'Webhook płatności',
-  summary: 'Handler przyjmuje webhook od operatora płatności, aktualizuje status zamówienia i zapisuje zdarzenie w transakcji.',
+  title: 'Klient API pogody',
+  summary: 'Konstruktor tworzy klienta HTTP do zewnętrznego API pogodowego.',
   code,
   bugs: [
     {
-      lines: [20],
-      category: 'bezpieczeństwo',
-      hint: 'Co, jeśli zmienna WEBHOOK_TOKEN nie jest ustawiona?',
-      description: 'Pusty token w env przepuszcza żądania bez nagłówka, a != nie jest porównaniem w stałym czasie (timing attack). Odrzuć pusty sekret i użyj subtle.ConstantTimeCompare (lepiej: podpis HMAC).',
+      lines: [17],
+      category: 'Clean Code',
+      hint: 'Łatwo pomylić kolejność argumentów przy wywołaniu?',
+      description: 'Długa lista parametrów, w tym cztery stringi pod rząd — przy wywołaniu nie widać, który jest który. Przyjmij strukturę Config z nazwanymi polami (NewClient(cfg Config)).',
     },
     {
-      lines: [38],
-      category: 'nie działa',
-      hint: 'Co dzieje się z transakcją po błędzie UPDATE?',
-      description: 'Brak Rollback po pierwszym błędzie — transakcja i połączenie zostają otwarte do końca kontekstu. Dodaj defer tx.Rollback() zaraz po BeginTx.',
-    },
-    {
-      lines: [46],
+      lines: [20, 21],
       category: 'logika',
-      hint: 'Czy Commit może się nie udać?',
-      description: 'Błąd Commit jest ignorowany, więc operator dostaje 200, choć zmiany nie zostały zapisane i webhook nie zostanie ponowiony. Sprawdź err i zwróć 500.',
+      hint: 'Porównaj nazwy pól i przypisywane zmienne.',
+      description: 'Zamienione wartości: apiKey dostaje userAgent i odwrotnie — klucz API poleci w nagłówku User-Agent. Powinno być apiKey: apiKey, userAgent: userAgent.',
     },
   ],
 } satisfies Task;

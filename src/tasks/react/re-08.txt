@@ -1,34 +1,35 @@
 import { useEffect, useState } from 'react';
 
-function format(totalSeconds: number) {
-  const minutes = totalSeconds % 60;
-  const seconds = Math.floor(totalSeconds / 60);
-  return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+interface Order {
+  id: number;
+  total: number;
+  status: 'paid' | 'refunded';
 }
 
-export function Stopwatch() {
-  const [running, setRunning] = useState(false);
-  const [elapsed, setElapsed] = useState(0);
+export function SalesDashboard() {
+  const [orders, setOrders] = useState<Order[] | null>(null);
+  const [error, setError] = useState(false);
 
   useEffect(() => {
-    if (!running) return;
-    setInterval(() => {
-      setElapsed(elapsed + 1);
-    }, 1000);
-  }, [running]);
+    fetch('/api/orders')
+      .then(r => (r.ok ? r.json() : Promise.reject(r.status)))
+      .then(setOrders)
+      .catch(() => setError(true));
+  }, []);
+
+  if (error) return <p>Could not load orders.</p>;
+  if (!orders) return <p>Loading...</p>;
+
+  const paid = orders.filter(o => o.status === 'paid');
+  const revenue = paid.reduce((sum, o) => sum + o.total, 0);
+  const refundRate = orders.length ? paid.length / orders.length : 0;
 
   return (
-    <div>
-      <time>{format(elapsed)}</time>
-      <button onClick={() => setRunning(r => !r)}>{running ? 'Pause' : 'Start'}</button>
-      <button
-        onClick={() => {
-          setRunning(false);
-          setElapsed(0);
-        }}
-      >
-        Reset
-      </button>
-    </div>
+    <section>
+      <h2>Sales</h2>
+      <p>Orders: {orders.length}</p>
+      <p>Revenue: {revenue.toFixed(2)} PLN</p>
+      <p>Refund rate: {(refundRate * 100).toFixed(1)}%</p>
+    </section>
   );
 }

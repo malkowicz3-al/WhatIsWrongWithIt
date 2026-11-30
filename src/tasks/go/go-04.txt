@@ -1,41 +1,26 @@
-package users
+package notify
 
-import (
-	"context"
-	"database/sql"
-	"fmt"
-)
-
-type User struct {
-	ID    int64
-	Email string
-	Role  string
+type Notification struct {
+	Channel string
+	To      string
+	Message string
 }
 
-type Repository struct {
-	db *sql.DB
+type Notifier struct {
+	email EmailClient
+	sms   SMSClient
+	slack SlackClient
 }
 
-func (r *Repository) FindByRole(ctx context.Context, role string) ([]User, error) {
-	query := fmt.Sprintf("SELECT id, email, role FROM users WHERE role = '%s'", role)
-	rows, err := r.db.QueryContext(ctx, query)
-	if err != nil {
-		return nil, err
+func (n *Notifier) Send(note Notification) error {
+	switch note.Channel {
+	case "email":
+		return n.email.Send(note.To, note.Message)
+	case "sms":
+		return n.sms.Send(note.To, note.Message)
+	case "slack":
+		return n.slack.Post(note.To, note.Message)
+	default:
+		return nil
 	}
-
-	var users []User
-	for rows.Next() {
-		var u User
-		if err := rows.Scan(&u.ID, &u.Email, &u.Role); err != nil {
-			return nil, err
-		}
-		users = append(users, u)
-	}
-	return users, nil
-}
-
-func (r *Repository) Count(ctx context.Context) (int, error) {
-	var n int
-	err := r.db.QueryRowContext(ctx, "SELECT COUNT(*) FROM users").Scan(n)
-	return n, err
 }

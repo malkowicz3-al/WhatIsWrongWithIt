@@ -4,27 +4,15 @@ import type { Task } from '../../types';
 export default {
   id: 're-10',
   language: 'react',
-  title: 'Sekcja komentarzy',
-  summary: 'Komponent wyświetla komentarze pod wpisem i pozwala dodać nowy przez formularz.',
+  title: 'Okno modalne',
+  summary: 'Uniwersalne okno modalne z tytułem, treścią i przyciskiem zamknięcia, w kilku wariantach kolorystycznych i rozmiarach.',
   code,
   bugs: [
     {
-      lines: [34],
-      category: 'bezpieczeństwo',
-      hint: 'Co, jeśli ktoś wpisze w komentarzu <img src=x onerror=...>?',
-      description: 'Treść komentarza od użytkownika wstawiana jako HTML — stored XSS. Renderuj jako tekst ({c.body}) albo sanityzuj (np. DOMPurify).',
-    },
-    {
-      lines: [23],
-      category: 'logika',
-      hint: 'Jaki tekst zostanie wysłany?',
-      description: 'useCallback bez text w zależnościach trzyma text z pierwszego renderu (pusty string). Dodaj text do zależności albo zrezygnuj z useCallback.',
-    },
-    {
-      lines: [25, 26],
-      category: 'nie działa',
-      hint: 'Co przeglądarka robi domyślnie po wysłaniu formularza?',
-      description: 'Brak event.preventDefault() — strona przeładowuje się, zanim komentarz zostanie dodany. Dodaj event.preventDefault() na początku handleSubmit.',
+      lines: [7, 8, 9, 10, 13, 16, 17, 18, 19],
+      category: 'Clean Code',
+      hint: 'Co się stanie, gdy ktoś poda jednocześnie isDanger i isWarning?',
+      description: 'Clean Code: booleany-flagi sterujące wyglądem — pozwalają na sprzeczne kombinacje (isSmall + isLarge) i rosną z każdym wariantem. Zastąp je dwoma propsami z unią: variant: \'default\' | \'warning\' | \'danger\' i size: \'small\' | \'medium\' | \'large\'.',
     },
   ],
 } satisfies Task;

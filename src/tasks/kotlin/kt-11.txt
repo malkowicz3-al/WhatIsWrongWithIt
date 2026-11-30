@@ -1,38 +1,28 @@
-data class DailyReport(
-    val day: LocalDate,
-    val sales: BigDecimal,
-    val refunds: BigDecimal,
-    val net: BigDecimal,
-)
+import java.math.BigDecimal
 
-@Service
-class SalesReportService(
-    private val orders: OrderClient,
-    private val refunds: RefundClient,
-    private val reports: ReportRepository,
-) {
+open class Account(initial: BigDecimal) {
+    var balance: BigDecimal = initial
+        private set
 
-    suspend fun dailyReport(day: LocalDate): DailyReport = coroutineScope {
-        val sales = async(Dispatchers.IO) { orders.totalFor(day) }.await()
-        val returned = async(Dispatchers.IO) { refunds.totalFor(day) }.await()
-        DailyReport(day, sales, returned, sales - returned)
+    open fun withdraw(amount: BigDecimal) {
+        require(amount <= balance) { "Insufficient funds" }
+        balance -= amount
     }
 
-    suspend fun orderCount(days: List<LocalDate>): Int {
-        var count = 0
-        withContext(Dispatchers.Default) {
-            days.forEach { day ->
-                launch { count += orders.countFor(day) }
-            }
-        }
-        return count
+    fun deposit(amount: BigDecimal) {
+        balance += amount
     }
+}
 
-    suspend fun generateAndSave(day: LocalDate): DailyReport {
-        val report = dailyReport(day)
-        runBlocking {
-            reports.save(ReportEntity.from(report))
-        }
-        return report
+class FixedDepositAccount(initial: BigDecimal) : Account(initial) {
+    override fun withdraw(amount: BigDecimal) {
+        throw UnsupportedOperationException("Fixed deposit cannot be withdrawn")
+    }
+}
+
+class TransferService {
+    fun transfer(from: Account, to: Account, amount: BigDecimal) {
+        from.withdraw(amount)
+        to.deposit(amount)
     }
 }

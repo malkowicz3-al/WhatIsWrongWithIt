@@ -4,27 +4,15 @@ import type { Task } from '../../types';
 export default {
   id: 're-11',
   language: 'react',
-  title: 'Edycja profilu',
-  summary: 'Formularz edycji imienia i e-maila wybranego użytkownika, zapisywany przez PUT do API.',
+  title: 'Tabela klientów',
+  summary: 'Tabela pokazuje kilkuset klientów z liczbą zamówień i sumą wydatków, wyliczanymi z listy kilkudziesięciu tysięcy zamówień.',
   code,
   bugs: [
     {
-      lines: [14, 15],
-      category: 'nie działa',
-      hint: 'Czy wpisywane znaki pojawiają się w polu?',
-      description: 'Mutacja obiektu stanu (i przy okazji propsa user) i setDraft z tą samą referencją — React nie renderuje ponownie. Użyj setDraft(prev => ({ ...prev, [field]: value })).',
-    },
-    {
-      lines: [10],
-      category: 'logika',
-      hint: 'Wybierz innego użytkownika na liście — co pokaże formularz?',
-      description: 'useState(user) bierze wartość tylko przy montowaniu; zmiana propsa user nie odświeża draftu. Renderuj z key={user.id} w rodzicu albo resetuj draft przy zmianie user.id.',
-    },
-    {
-      lines: [36],
-      category: 'współbieżność',
-      hint: 'Co się stanie przy szybkim podwójnym kliknięciu „Save”?',
-      description: 'Przycisk nie jest blokowany podczas zapisu — leci kilka równoległych PUT. Dodaj disabled={saving}.',
+      lines: [22, 23],
+      category: 'wydajność',
+      hint: 'Ile razy przechodzimy przez całą listę zamówień?',
+      description: 'Wydajność: dla każdego klienta cała lista zamówień jest filtrowana dwa razy (klienci × zamówienia przy każdym renderze). Policz raz w useMemo mapę customerId → { count, spent } jednym przejściem po orders i w wierszu tylko z niej odczytuj.',
     },
   ],
 } satisfies Task;

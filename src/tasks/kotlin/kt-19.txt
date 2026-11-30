@@ -1,0 +1,16 @@
+data class RequestLog(val endpoint: String, val durationMs: Long)
+
+class LatencyReport(private val logs: List<RequestLog>) {
+
+    fun slowEndpoints(): Set<String> {
+        val result = mutableSetOf<String>()
+        for (log in logs) {
+            val average = logs.map { it.durationMs }.average()
+            if (log.durationMs > average) result += log.endpoint
+        }
+        return result
+    }
+
+    fun maxByEndpoint(): Map<String, Long> =
+        logs.groupBy { it.endpoint }.mapValues { (_, list) -> list.maxOf { it.durationMs } }
+}

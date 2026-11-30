@@ -1,0 +1,14 @@
+interface CartIconProps {
+  itemCount: number;
+  isNotLoggedIn: boolean;
+}
+
+export function CartIcon({ itemCount, isNotLoggedIn }: CartIconProps) {
+  return (
+    <a href={!isNotLoggedIn ? '/cart' : '/login'} className="cart-icon">
+      <img src="/icons/cart.svg" alt="" />
+      Cart
+      {itemCount && <span className="badge">{itemCount}</span>}
+    </a>
+  );
+}

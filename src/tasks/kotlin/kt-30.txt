@@ -1,0 +1,18 @@
+data class Product(val name: String, val priceCents: Int, val tags: Set<String>)
+
+class Catalog(private val products: List<Product>) {
+
+    fun cheapestWithTag(tag: String): Product? {
+        var result: Product? = null
+        for (p in products) {
+            if (tag in p.tags) {
+                if (result == null || p.priceCents < result.priceCents) {
+                    result = p
+                }
+            }
+        }
+        return result
+    }
+
+    fun names(): List<String> = products.map { it.name }.sorted()
+}

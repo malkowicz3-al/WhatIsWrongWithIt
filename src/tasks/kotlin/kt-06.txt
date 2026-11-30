@@ -1,45 +1,21 @@
-interface PriceRepository : JpaRepository<ProductPrice, Long> {
-    fun findByProductId(productId: Long): ProductPrice?
-}
+data class Notification(val recipient: String, val message: String, val channel: String)
 
-interface ExchangeRateClient {
-    fun rate(from: String, to: String): BigDecimal
-}
+interface EmailGateway { fun send(to: String, body: String) }
+interface SmsGateway { fun send(phone: String, text: String) }
+interface PushGateway { fun push(deviceId: String, payload: String) }
 
-class PriceNotFoundException(productId: Long) : RuntimeException("No price for product $productId")
-
-@Service
-class PriceService(
-    private val prices: PriceRepository,
-    private val rates: ExchangeRateClient,
+class NotificationDispatcher(
+    private val email: EmailGateway,
+    private val sms: SmsGateway,
+    private val push: PushGateway,
 ) {
-    private val cache = ConcurrentHashMap<Long, BigDecimal>()
-    private var cacheHits = 0
 
-    fun price(productId: Long, currency: String): BigDecimal {
-        cache[productId]?.let {
-            cacheHits++
-            return it
+    fun dispatch(n: Notification) {
+        when (n.channel) {
+            "EMAIL" -> email.send(n.recipient, n.message)
+            "SMS" -> sms.send(n.recipient, n.message)
+            "PUSH" -> push.push(n.recipient, n.message)
+            else -> throw IllegalArgumentException("Unknown channel: ${n.channel}")
         }
-        val base = prices.findByProductId(productId)?.amount
-            ?: throw PriceNotFoundException(productId)
-        val converted = base.multiply(rates.rate("EUR", currency)).setScale(2, RoundingMode.HALF_UP)
-        cache[productId] = converted
-        return converted
     }
-
-    fun evict(productId: Long) {
-        cache.remove(productId)
-    }
-
-    fun stats(): Map<String, Int> = mapOf("size" to cache.size, "hits" to cacheHits)
-}
-
-@RestController
-@RequestMapping("/prices")
-class PriceController(private val service: PriceService) {
-
-    @GetMapping("/{productId}")
-    fun price(@PathVariable productId: Long, @RequestParam currency: String): BigDecimal =
-        service.price(productId, currency)
 }

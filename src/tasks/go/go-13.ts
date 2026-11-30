@@ -4,21 +4,21 @@ import type { Task } from '../../types';
 export default {
   id: 'go-13',
   language: 'go',
-  title: 'Okresowa synchronizacja danych',
-  summary: 'Syncer co interwał pobiera zmiany ze źródła i przekazuje je kanałem do konsumenta.',
+  title: 'Braki magazynowe',
+  summary: 'Shortages zwraca pozycje zamówienia, których nie da się zrealizować z obecnego stanu magazynu.',
   code,
   bugs: [
     {
-      lines: [31],
-      category: 'współbieżność',
-      hint: 'Co, jeśli nikt nie odbiera z updates, a ctx zostanie anulowany?',
-      description: 'Wysyłka do kanału blokuje bez względu na ctx — Run nie kończy się po anulowaniu (wyciek goroutine). Wysyłaj w select z case <-ctx.Done(): return.',
+      lines: [16, 17],
+      category: 'wydajność',
+      hint: 'Ile porównań przy 1000 produktów i 100 pozycjach?',
+      description: 'Liniowe szukanie produktu w slice dla każdej pozycji (O(n·m)). Zbuduj raz map[string]int SKU → stan i sprawdzaj stock[l.SKU] — przy okazji brakujący SKU da 0, czyli też brak.',
     },
     {
-      lines: [39],
-      category: 'współbieżność',
-      hint: 'Jak zatrzymać Consume?',
-      description: 'Pętla w Consume nie ma warunku wyjścia ani ctx, więc goroutine konsumenta żyje wiecznie. Przyjmij ctx i dodaj case <-ctx.Done(): return.',
+      lines: [20],
+      category: 'logika',
+      hint: 'Kiedy brakuje towaru?',
+      description: 'Odwrócone porównanie: pozycja trafia do braków, gdy towaru jest więcej niż potrzeba. Powinno być p.Stock < l.Qty.',
     },
   ],
 } satisfies Task;

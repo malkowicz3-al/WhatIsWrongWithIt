@@ -1,0 +1,34 @@
+package media
+
+import (
+	"bytes"
+	"image"
+	"image/jpeg"
+)
+
+type Storage interface {
+	Read(path string) ([]byte, error)
+	Write(path string, data []byte) error
+	Delete(path string) error
+	List(prefix string) ([]string, error)
+	Move(from, to string) error
+}
+
+type Thumbnailer struct {
+	storage Storage
+	width   int
+}
+
+func (t *Thumbnailer) Create(path string) error {
+	data, err := t.storage.Read(path)
+	if err != nil {
+		return err
+	}
+	img, _, err := image.Decode(bytes.NewReader(data))
+	if err != nil {
+		return err
+	}
+	var out bytes.Buffer
+	_ = jpeg.Encode(&out, resize(img, t.width), nil)
+	return t.storage.Write("thumbs/"+path, out.Bytes())
+}

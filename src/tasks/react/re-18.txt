@@ -1,0 +1,35 @@
+import { useEffect, useState } from 'react';
+
+interface Post { id: number; title: string }
+interface Tag { id: number; name: string }
+
+export function BlogSidebar() {
+  const [posts, setPosts] = useState<Post[] | null>(null);
+  const [tags, setTags] = useState<Tag[] | null>(null);
+  const [error, setError] = useState(false);
+
+  useEffect(() => {
+    fetch('/api/posts/popular')
+      .then(r => (r.ok ? r.json() : Promise.reject(r.status)))
+      .then(setPosts)
+      .catch(() => setError(true));
+  }, []);
+
+  useEffect(() => {
+    fetch('/api/tags')
+      .then(r => (r.ok ? r.json() : Promise.reject(r.status)))
+      .then(setTags)
+      .catch(() => setError(true));
+  }, []);
+
+  if (error) return <p>Could not load the sidebar.</p>;
+  if (!posts || !tags) return <p>Loading...</p>;
+  return (
+    <aside>
+      <h3>Popular</h3>
+      <ul>{posts.map(p => <li key={p.id}>{p.title}</li>)}</ul>
+      <h3>Tags</h3>
+      <ul>{tags.map(t => <li key={t.id}>{t.name}</li>)}</ul>
+    </aside>
+  );
+}

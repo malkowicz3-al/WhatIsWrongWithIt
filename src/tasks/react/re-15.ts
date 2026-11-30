@@ -4,27 +4,21 @@ import type { Task } from '../../types';
 export default {
   id: 're-15',
   language: 'react',
-  title: 'Kontekst ustawień',
-  summary: 'Provider ustawień aplikacji (motyw, rozmiar czcionki, język) zapisywanych w localStorage, z hookiem i suwakiem rozmiaru czcionki.',
+  title: 'Tabela wyników',
+  summary: 'Komponent pokazuje podium — trzech graczy z najwyższym wynikiem.',
   code,
   bugs: [
     {
-      lines: [28],
+      lines: [10],
       category: 'logika',
-      hint: 'Zmień rozmiar czcionki — co dzieje się z motywem i językiem?',
-      description: 'setSettings(patch) zastępuje cały obiekt częściowym, gubiąc pozostałe pola (także w localStorage). Scal: setSettings(prev => ({ ...prev, ...patch })).',
+      hint: 'Co sort() robi z tablicą players?',
+      description: 'Logika: sort() sortuje w miejscu tablicę z propsów — mutuje dane rodzica, który może używać ich w innej kolejności. Posortuj kopię: [...players].sort(byScore) albo players.toSorted(byScore).',
     },
     {
-      lines: [31],
-      category: 'wydajność',
-      hint: 'Czy value kontekstu jest tym samym obiektem między renderami?',
-      description: 'Nowy obiekt value i nowa funkcja update w każdym renderze providera — wszyscy konsumenci renderują się ponownie. useCallback dla update i useMemo dla value.',
-    },
-    {
-      lines: [19, 20],
-      category: 'wydajność',
-      hint: 'Kiedy wykonuje się JSON.parse(localStorage...)?',
-      description: 'Wartość początkowa liczona przy każdym renderze (odczyt localStorage + parse), choć używana tylko raz. Użyj leniwej inicjalizacji: useState(() => ...).',
+      lines: [7],
+      category: 'logika',
+      hint: 'Kto trafi na podium?',
+      description: 'Logika: komparator sortuje rosnąco, więc na podium trafiają trzej najsłabsi gracze. Dla rankingu potrzebne b.score - a.score.',
     },
   ],
 } satisfies Task;

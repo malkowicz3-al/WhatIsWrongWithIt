@@ -1,0 +1,25 @@
+package newsletter
+
+import "context"
+
+type Sender struct {
+	users  UserRepository
+	mailer Mailer
+}
+
+func (s *Sender) SendIssue(ctx context.Context, issue Issue) error {
+	users, err := s.users.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, u := range users {
+		if !u.Subscribed {
+			continue
+		}
+		body := RenderIssue(issue)
+		if err := s.mailer.Send(ctx, u.Email, issue.Subject, body); err != nil {
+			return err
+		}
+	}
+	return nil
+}

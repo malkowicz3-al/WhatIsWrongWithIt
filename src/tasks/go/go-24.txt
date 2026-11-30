@@ -1,0 +1,20 @@
+package audit
+
+import (
+	"errors"
+	"time"
+)
+
+var ErrMissingUser = errors.New("missing user id")
+
+type Logger struct{ store EventStore }
+
+func (l *Logger) Record(userID, action string) error {
+	if userID == "" {
+		return ErrMissingUser
+	} else {
+		event := Event{UserID: userID, Action: action, At: time.Now()}
+		_ = l.store.Append(event)
+		return nil
+	}
+}

@@ -1,0 +1,13 @@
+import java.math.BigDecimal
+import java.time.Duration
+
+data class ParkingTicket(val plate: String, val zone: String, val parked: Duration)
+
+class ParkingFeeCalculator(private val ratesByZone: Map<String, BigDecimal>) {
+
+    fun fee(ticket: ParkingTicket, discountCode: String?): BigDecimal {
+        val rate = ratesByZone.getValue(ticket.zone)
+        val hours = ticket.parked.toHours()
+        return rate * hours.toBigDecimal()
+    }
+}

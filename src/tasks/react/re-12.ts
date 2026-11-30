@@ -4,27 +4,21 @@ import type { Task } from '../../types';
 export default {
   id: 're-12',
   language: 'react',
-  title: 'Nieskończony feed',
-  summary: 'Feed wpisów, który dociąga kolejną stronę, gdy użytkownik przewinie blisko dołu strony.',
+  title: 'Komentarze',
+  summary: 'Komponent wyświetla komentarze i pozwala dodać nowy, z limitem długości i licznikiem pozostałych znaków.',
   code,
   bugs: [
     {
-      lines: [39, 40],
-      category: 'wydajność',
-      hint: 'Ile listenerów scroll jest na window po kilku renderach?',
-      description: 'Efekt bez tablicy zależności i bez cleanupu dodaje nowy listener przy każdym renderze i nigdy go nie usuwa. Zwróć () => window.removeEventListener("scroll", onScroll).',
-    },
-    {
-      lines: [15],
-      category: 'współbieżność',
-      hint: 'Ile żądań poleci, gdy scroll odpali kilka zdarzeń pod rząd?',
-      description: 'Brak blokady na czas ładowania — kilka równoległych żądań o tę samą stronę daje zduplikowane wpisy. Sprawdzaj if (loading || !hasMore) return (najlepiej przez ref).',
-    },
-    {
-      lines: [12, 20],
+      lines: [14, 15],
       category: 'logika',
-      hint: 'Kiedy feed uzna, że wpisów już nie ma?',
-      description: 'setHasMore nigdy nie jest wywoływane, więc po ostatniej stronie komponent w kółko pyta API. Ustaw setHasMore(next.length > 0) po pobraniu.',
+      hint: 'Czy po dodaniu komentarza lista się odświeży?',
+      description: 'Logika: push mutuje tablicę ze stanu (i przy okazji props initial), a setComments dostaje tę samą referencję, więc React nie renderuje nowego komentarza. Utwórz nową tablicę: setComments(prev => [...prev, { id: Date.now(), text }]).',
+    },
+    {
+      lines: [25, 26],
+      category: 'Clean Code',
+      hint: 'Skąd się bierze 280 i co trzeba zmienić, gdy limit wzrośnie?',
+      description: 'Clean Code: magiczna liczba 280 powtórzona w dwóch miejscach — łatwo zmienić tylko jedno. Wynieś do stałej MAX_COMMENT_LENGTH.',
     },
   ],
 } satisfies Task;

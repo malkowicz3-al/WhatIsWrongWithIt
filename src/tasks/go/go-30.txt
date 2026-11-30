@@ -1,0 +1,30 @@
+package support
+
+import (
+	"database/sql"
+	"encoding/json"
+	"net/http"
+	"strings"
+)
+
+type TicketHandler struct{ db *sql.DB }
+
+func (h *TicketHandler) Create(w http.ResponseWriter, r *http.Request) {
+	var t Ticket
+	if err := json.NewDecoder(r.Body).Decode(&t); err != nil {
+		http.Error(w, "invalid json", http.StatusBadRequest)
+	}
+	t.Subject = strings.TrimSpace(t.Subject)
+	if t.Subject == "" || !strings.Contains(t.Email, "@") {
+		http.Error(w, "subject and email are required", http.StatusBadRequest)
+		return
+	}
+	_, err := h.db.ExecContext(r.Context(),
+		"INSERT INTO tickets (email, subject, body, status) VALUES ($1, $2, $3, 'open')",
+		t.Email, t.Subject, t.Body)
+	if err != nil {
+		http.Error(w, "internal error", http.StatusInternalServerError)
+		return
+	}
+	w.WriteHeader(http.StatusCreated)
+}

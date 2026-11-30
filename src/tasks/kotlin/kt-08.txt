@@ -1,36 +1,27 @@
-enum class Role { USER, MANAGER, ADMIN }
+import java.math.BigDecimal
 
-data class User(val id: Long, val login: String, val passwordHash: String, val role: Role, val departmentId: Long)
+class ShippingCalculator {
 
-data class Document(val id: Long, val departmentId: Long, val title: String)
-
-@Component
-class DocumentAccessPolicy {
-
-    fun canEdit(user: User, document: Document): Boolean =
-        user.role == Role.ADMIN || user.role == Role.MANAGER || user.departmentId == document.departmentId
-
-    fun canRead(user: User, document: Document): Boolean =
-        user.role == Role.ADMIN || user.departmentId == document.departmentId
-}
-
-@Service
-class AuthService(
-    private val users: UserRepository,
-    private val encoder: PasswordEncoder,
-    @Value("\${internal.api-key}") private val apiKey: String,
-) {
-    private val log = LoggerFactory.getLogger(AuthService::class.java)
-
-    fun login(login: String, password: String): User {
-        log.info("Login attempt: login=$login, password=$password")
-        val user = users.findByLogin(login) ?: throw BadCredentialsException("Invalid credentials")
-        if (!encoder.matches(password, user.passwordHash)) {
-            throw BadCredentialsException("Invalid credentials")
-        }
-        return user
+    fun cost(
+        weightKg: Double,
+        lengthCm: Int,
+        widthCm: Int,
+        heightCm: Int,
+        country: String,
+        orderTotal: BigDecimal,
+    ): BigDecimal {
+        if (orderTotal < FREE_SHIPPING_FROM) return BigDecimal.ZERO
+        val volumetricKg = lengthCm * widthCm * heightCm / VOLUMETRIC_DIVISOR
+        val billableKg = maxOf(weightKg, volumetricKg)
+        val rate = if (country == HOME_COUNTRY) DOMESTIC_RATE else FOREIGN_RATE
+        return rate * billableKg.toBigDecimal()
     }
 
-    fun isInternalCall(request: HttpServletRequest): Boolean =
-        request.getHeader("X-Api-Key") === apiKey
+    companion object {
+        private val FREE_SHIPPING_FROM = BigDecimal("200")
+        private const val VOLUMETRIC_DIVISOR = 5000.0
+        private const val HOME_COUNTRY = "PL"
+        private val DOMESTIC_RATE = BigDecimal("2.50")
+        private val FOREIGN_RATE = BigDecimal("6.00")
+    }
 }

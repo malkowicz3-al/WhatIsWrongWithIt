@@ -1,0 +1,24 @@
+import { useEffect, useState } from 'react';
+
+interface User {
+  id: number;
+  name: string;
+}
+
+export function UserSearch({ users }: { users: User[] }) {
+  const [query, setQuery] = useState('');
+  const [results, setResults] = useState<User[]>(users);
+
+  useEffect(() => {
+    setResults(users.filter(u => u.name.includes(query.toLowerCase())));
+  }, [users, query]);
+
+  return (
+    <div>
+      <input value={query} onChange={e => setQuery(e.target.value)} placeholder="Find user" />
+      <ul>
+        {results.map(u => <li key={u.id}>{u.name}</li>)}
+      </ul>
+    </div>
+  );
+}

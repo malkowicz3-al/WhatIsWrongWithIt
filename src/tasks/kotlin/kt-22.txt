@@ -1,0 +1,26 @@
+enum class Role { ADMIN, OWNER, MEMBER }
+data class User(val id: Long, val role: Role)
+data class Project(val id: Long, val name: String, val archived: Boolean)
+
+interface ProjectRepository {
+    fun save(project: Project)
+    fun delete(id: Long)
+}
+
+class ProjectAdminService(private val projects: ProjectRepository) {
+
+    fun rename(user: User, project: Project, name: String) {
+        if (user.role != Role.ADMIN && user.role != Role.OWNER) throw SecurityException("Forbidden")
+        projects.save(project.copy(name = name))
+    }
+
+    fun archive(user: User, project: Project) {
+        if (user.role != Role.ADMIN && user.role != Role.OWNER) throw SecurityException("Forbidden")
+        projects.save(project.copy(archived = true))
+    }
+
+    fun delete(user: User, project: Project) {
+        if (user.role != Role.ADMIN && user.role != Role.OWNER) throw SecurityException("Forbidden")
+        projects.delete(project.id)
+    }
+}

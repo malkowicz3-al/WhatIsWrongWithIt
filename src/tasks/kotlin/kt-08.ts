@@ -4,27 +4,21 @@ import type { Task } from '../../types';
 export default {
   id: 'kt-08',
   language: 'kotlin',
-  title: 'Uprawnienia do dokumentów',
-  summary: 'Polityka dostępu decyduje o odczycie i edycji dokumentów, a serwis logowania sprawdza hasło i klucz API.',
+  title: 'Koszt wysyłki',
+  summary: 'Kalkulator liczy koszt wysyłki paczki z wagi rzeczywistej lub gabarytowej i kraju; od określonej kwoty zamówienia wysyłka jest darmowa.',
   code,
   bugs: [
     {
-      lines: [11],
-      category: 'bezpieczeństwo',
-      hint: 'Kto może edytować dokument zgodnie z tym warunkiem?',
-      description: 'Przez || każdy USER ze swojego działu może edytować, a MANAGER każdy dokument. Powinno być: ADMIN || (MANAGER && ten sam dział).',
+      lines: [5, 6, 7, 8, 9, 10, 11],
+      category: 'Clean Code',
+      hint: 'Jak wygląda wywołanie tej metody i czy łatwo pomylić kolejność argumentów?',
+      description: 'Długa lista parametrów: sześć argumentów, w tym trzy Inty wymiarów, które łatwo zamienić miejscami. Zgrupuj je w obiekty, np. Parcel(weightKg, Dimensions(length, width, height)) i przekazuj cost(parcel, country, orderTotal).',
     },
     {
-      lines: [26],
-      category: 'bezpieczeństwo',
-      hint: 'Co ląduje w logach przy każdej próbie logowania?',
-      description: 'Hasło jawnym tekstem w logach. Loguj tylko login (i ewentualnie wynik próby).',
-    },
-    {
-      lines: [35],
-      category: 'nie działa',
-      hint: 'Jak w Kotlinie porównuje się zawartość stringów?',
-      description: '=== porównuje referencje; string z nagłówka to inny obiekt, więc wynik zawsze false. Użyj == (najlepiej MessageDigest.isEqual dla stałego czasu) i obsłuż null.',
+      lines: [13],
+      category: 'logika',
+      hint: 'Kto dostaje darmową wysyłkę?',
+      description: 'Logika: odwrócone porównanie — darmową wysyłkę dostają zamówienia PONIŻEJ progu. Powinno być orderTotal >= FREE_SHIPPING_FROM.',
     },
   ],
 } satisfies Task;

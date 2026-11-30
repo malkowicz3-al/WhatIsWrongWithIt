@@ -1,37 +1,18 @@
-data class PaymentRequest(
-    val orderId: Long,
-    val cardNumber: String,
-    val cvv: String,
-    val amounts: List<Double>,
-)
+import java.math.BigDecimal
+import java.time.LocalDate
 
-data class PaymentResult(val success: Boolean, val charged: Double)
-
-@Service
-class PaymentService(
-    private val gateway: PaymentGateway,
-    private val payments: PaymentRepository,
-) {
-    private val log = LoggerFactory.getLogger(PaymentService::class.java)
-
-    fun pay(request: PaymentRequest): PaymentResult {
-        val total = request.amounts.sum()
-        log.info("Charging order ${request.orderId}, card=${request.cardNumber}, cvv=${request.cvv}")
-
-        return try {
-            val transactionId = gateway.charge(request.cardNumber, request.cvv, total)
-            payments.save(Payment(orderId = request.orderId, transactionId = transactionId, amount = total))
-            PaymentResult(success = true, charged = total)
-        } catch (e: Exception) {
-            PaymentResult(success = true, charged = 0.0)
-        }
-    }
+data class InvoiceLine(val description: String, val net: BigDecimal)
+data class Invoice(val number: String, val lines: List<InvoiceLine>, val issuedAt: LocalDate) {
+    val net: BigDecimal get() = lines.sumOf { it.net }
 }
 
-@RestController
-@RequestMapping("/payments")
-class PaymentController(private val service: PaymentService) {
+class InvoiceCalculator {
 
-    @PostMapping
-    fun pay(@RequestBody request: PaymentRequest): PaymentResult = service.pay(request)
+    fun gross(invoice: Invoice): BigDecimal = invoice.net * BigDecimal("1.23")
+
+    fun vat(invoice: Invoice): BigDecimal = invoice.net * BigDecimal("0.23")
+
+    fun dueDate(invoice: Invoice): LocalDate = invoice.issuedAt.plusDays(14)
+
+    fun isOverdue(invoice: Invoice, today: LocalDate): Boolean = today.isAfter(dueDate(invoice))
 }

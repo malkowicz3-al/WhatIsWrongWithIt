@@ -4,27 +4,15 @@ import type { Task } from '../../types';
 export default {
   id: 'kt-10',
   language: 'kotlin',
-  title: 'Stronicowanie artykułów',
-  summary: 'Repozytorium i serwis zwracają stronę artykułów od najnowszych wraz z liczbą stron.',
+  title: 'Autoryzacja płatności',
+  summary: 'Serwis sprawdza, czy z konta można zapłacić daną kwotę, a kontroler kasy zamienia wynik na komunikat dla klienta.',
   code,
   bugs: [
     {
-      lines: [26],
-      category: 'logika',
-      hint: 'Od którego artykułu zaczyna się strona 0?',
-      description: 'Offset przesunięty o 1, pierwszy artykuł każdej strony jest pomijany. Powinno być page * size.',
-    },
-    {
-      lines: [27],
-      category: 'logika',
-      hint: 'Ile stron jest dla 45 artykułów po 20 na stronę?',
-      description: 'Dzielenie całkowite zaokrągla w dół, więc ostatnia niepełna strona znika. Użyj (count + size - 1) / size.',
-    },
-    {
-      lines: [38],
-      category: 'bezpieczeństwo',
-      hint: 'Co się stanie przy size=0 albo size=1000000?',
-      description: 'Brak walidacji rozmiaru strony: 0 daje dzielenie przez zero, ogromna wartość wczytuje całą tabelę (DoS). Ogranicz np. size.coerceIn(1, 100) albo @Min/@Max.',
+      lines: [7, 8, 9, 10, 17, 18, 19, 20],
+      category: 'Clean Code',
+      hint: 'Co się stanie, gdy ktoś zwróci "NO_FUND" zamiast "NO_FUNDS"?',
+      description: 'Stringi-kody zamiast typów: wynik jako "OK"/"BLOCKED"/"NO_FUNDS" — literówka kompiluje się bez błędu, a kompilator nie pilnuje obsłużenia wszystkich przypadków. Zwróć sealed class / enum (np. PaymentResult.Approved, Blocked, InsufficientFunds) i obsłuż go w when.',
     },
   ],
 } satisfies Task;

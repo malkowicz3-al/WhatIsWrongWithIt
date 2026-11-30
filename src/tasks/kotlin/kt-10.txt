@@ -1,40 +1,22 @@
-data class Article(val id: Long, val title: String, val publishedAt: Instant)
+import java.math.BigDecimal
 
-data class PageResult<T>(val items: List<T>, val page: Int, val totalPages: Int)
+data class Account(val id: Long, val balance: BigDecimal, val blocked: Boolean)
 
-@Repository
-class ArticleRepository(private val jdbc: JdbcTemplate) {
+class PaymentService {
 
-    private val mapper = RowMapper { rs, _ ->
-        Article(rs.getLong("id"), rs.getString("title"), rs.getTimestamp("published_at").toInstant())
-    }
-
-    fun count(): Long =
-        jdbc.queryForObject("SELECT COUNT(*) FROM articles", Long::class.java) ?: 0L
-
-    fun findSlice(offset: Int, limit: Int): List<Article> =
-        jdbc.query(
-            "SELECT id, title, published_at FROM articles ORDER BY published_at DESC LIMIT ? OFFSET ?",
-            mapper, limit, offset,
-        )
-}
-
-@Service
-class ArticleService(private val repository: ArticleRepository) {
-
-    fun page(page: Int, size: Int): PageResult<Article> {
-        val offset = page * size + 1
-        val totalPages = (repository.count() / size).toInt()
-        return PageResult(repository.findSlice(offset, size), page, totalPages)
+    fun authorize(account: Account, amount: BigDecimal): String {
+        if (account.blocked) return "BLOCKED"
+        if (account.balance < amount) return "NO_FUNDS"
+        return "OK"
     }
 }
 
-@RestController
-class ArticleController(private val service: ArticleService) {
+class CheckoutController(private val payments: PaymentService) {
 
-    @GetMapping("/articles")
-    fun list(
-        @RequestParam(defaultValue = "0") page: Int,
-        @RequestParam(defaultValue = "20") size: Int,
-    ): PageResult<Article> = service.page(page, size)
+    fun checkout(account: Account, amount: BigDecimal): String {
+        val result = payments.authorize(account, amount)
+        if (result == "OK") return "Thank you!"
+        if (result == "NO_FUNDS") return "Insufficient funds"
+        return "Payment rejected"
+    }
 }

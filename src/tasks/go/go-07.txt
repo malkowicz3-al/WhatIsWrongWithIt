@@ -1,60 +1,32 @@
-package rates
+package reports
 
 import (
-	"context"
-	"encoding/json"
-	"errors"
+	"bytes"
+	"encoding/csv"
 	"fmt"
-	"net/http"
 	"time"
 )
 
-type Provider struct {
-	Name string
-	URL  string
+type MonthlySales struct {
+	sales  SalesRepository
+	mailer Mailer
 }
 
-type quote struct {
-	rate float64
-	err  error
-}
-
-var client = &http.Client{Timeout: 3 * time.Second}
-
-func fetch(p Provider, pair string) (float64, error) {
-	resp, err := client.Get(fmt.Sprintf("%s/rate?pair=%s", p.URL, pair))
+func (m *MonthlySales) Send(year int, month time.Month, to string) error {
+	sales, err := m.sales.ByMonth(year, month)
 	if err != nil {
-		return 0, err
+		return err
 	}
-	defer resp.Body.Close()
-
-	var body struct {
-		Rate float64 `json:"rate"`
+	var buf bytes.Buffer
+	w := csv.NewWriter(&buf)
+	w.Write([]string{"date", "product", "amount_cents"})
+	for _, s := range sales {
+		w.Write([]string{s.Date.Format(time.DateOnly), s.Product, fmt.Sprint(s.AmountCents)})
 	}
-	if err := json.NewDecoder(resp.Body).Decode(&body); err != nil {
-		return 0, err
+	w.Flush()
+	if err := w.Error(); err != nil {
+		return err
 	}
-	return body.Rate, nil
-}
-
-func FirstRate(ctx context.Context, providers []Provider, pair string) (float64, error) {
-	results := make(chan quote)
-	for _, p := range providers {
-		go func() {
-			rate, err := fetch(p, pair)
-			results <- quote{rate, err}
-		}()
-	}
-
-	for range providers {
-		select {
-		case q := <-results:
-			if q.err == nil {
-				return q.rate, nil
-			}
-		case <-ctx.Done():
-			return 0, ctx.Err()
-		}
-	}
-	return 0, errors.New("no provider returned a rate")
+	subject := fmt.Sprintf("Sales report %s %d", month, year)
+	return m.mailer.Send(to, subject, buf.Bytes())
 }

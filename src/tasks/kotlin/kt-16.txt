@@ -1,0 +1,19 @@
+import java.math.BigDecimal
+import java.time.LocalDate
+import java.time.temporal.ChronoUnit
+
+data class Loan(val bookTitle: String, val dueDate: LocalDate, val returnedAt: LocalDate?)
+
+class LateFeeCalculator {
+
+    fun isOverdue(loan: Loan, today: LocalDate): Boolean =
+        endOf(loan, today).isBefore(loan.dueDate)
+
+    fun fee(loan: Loan, today: LocalDate): BigDecimal {
+        if (!isOverdue(loan, today)) return BigDecimal.ZERO
+        val days = ChronoUnit.DAYS.between(loan.dueDate, endOf(loan, today))
+        return BigDecimal("0.50") * days.toBigDecimal()
+    }
+
+    private fun endOf(loan: Loan, today: LocalDate): LocalDate = loan.returnedAt ?: today
+}

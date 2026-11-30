@@ -4,27 +4,21 @@ import type { Task } from '../../types';
 export default {
   id: 're-08',
   language: 'react',
-  title: 'Stoper',
-  summary: 'Stoper z przyciskami start/pauza i reset, wyświetlający czas w formacie mm:ss.',
+  title: 'Panel sprzedaży',
+  summary: 'Panel pobiera zamówienia i pokazuje ich liczbę, przychód oraz odsetek zwrotów.',
   code,
   bugs: [
     {
-      lines: [15, 18],
-      category: 'nie działa',
-      hint: 'Czy „Pause” faktycznie zatrzymuje odliczanie?',
-      description: 'setInterval bez clearInterval: interwał działa po pauzie i po odmontowaniu, każde Start dokłada kolejny. Zapisz id i zwróć () => clearInterval(id).',
+      lines: [13, 14, 15, 16, 17, 18, 23, 24],
+      category: 'SOLID',
+      hint: 'Ile odpowiedzialności ma ten komponent?',
+      description: 'SRP: komponent jednocześnie pobiera dane, liczy statystyki i je wyświetla. Wydziel hook useOrders() i czystą funkcję salesStats(orders) (łatwą do przetestowania), a komponent niech tylko renderuje wynik.',
     },
     {
-      lines: [16],
+      lines: [25],
       category: 'logika',
-      hint: 'Ile pokaże stoper po 10 sekundach?',
-      description: 'Callback interwału widzi elapsed z renderu, w którym go utworzono (stale closure), więc ciągle ustawia tę samą wartość. Użyj setElapsed(e => e + 1).',
-    },
-    {
-      lines: [4, 5],
-      category: 'logika',
-      hint: 'Co pokaże format(90)?',
-      description: 'Minuty i sekundy są zamienione: minuty to Math.floor(totalSeconds / 60), sekundy to totalSeconds % 60.',
+      hint: 'Czy refundRate liczy zwroty?',
+      description: 'Logika: zły wzór — paid.length / orders.length to odsetek opłaconych, a nie zwróconych zamówień. Powinno być (orders.length - paid.length) / orders.length albo filtr po status === \'refunded\'.',
     },
   ],
 } satisfies Task;

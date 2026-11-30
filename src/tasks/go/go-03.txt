@@ -1,50 +1,29 @@
-package monitor
+package main
 
 import (
-	"net/http"
-	"sync"
-	"time"
+	"flag"
+	"fmt"
+	"os"
 )
 
-type Status struct {
-	URL     string
-	Up      bool
-	Latency time.Duration
-}
+func main() {
+	configPath := flag.String("config", "import.yaml", "path to config file")
+	flag.Parse()
 
-type Checker struct {
-	client *http.Client
-}
-
-func NewChecker() *Checker {
-	return &Checker{client: &http.Client{}}
-}
-
-func (c *Checker) CheckAll(urls []string) map[string]Status {
-	results := make(map[string]Status)
-	var wg sync.WaitGroup
-
-	for _, u := range urls {
-		go func() {
-			wg.Add(1)
-			defer wg.Done()
-
-			start := time.Now()
-			resp, err := c.client.Get(u)
-			if err != nil {
-				results[u] = Status{URL: u, Up: false}
-				return
-			}
-			defer resp.Body.Close()
-
-			results[u] = Status{
-				URL:     u,
-				Up:      resp.StatusCode < 500,
-				Latency: time.Since(start),
-			}
-		}()
+	cfg, err := LoadConfig(*configPath)
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "import: %v\n", err)
+		os.Exit(1)
 	}
-
-	wg.Wait()
-	return results
+	records, err := ReadRecords(cfg.InputFile)
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "import: %v\n", err)
+		os.Exit(1)
+	}
+	client := NewAPIClient(cfg.APIURL, cfg.APIToken)
+	if err := client.Upload(records); err != nil {
+		fmt.Fprintf(os.Stderr, "import: %v\n", err)
+		os.Exit(1)
+	}
+	fmt.Printf("imported %d records\n", len(records))
 }

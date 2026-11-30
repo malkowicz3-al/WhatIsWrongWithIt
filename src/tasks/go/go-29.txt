@@ -1,0 +1,33 @@
+package bank
+
+import (
+	"context"
+	"errors"
+)
+
+var (
+	ErrInvalidAmount     = errors.New("amount must be positive")
+	ErrInsufficientFunds = errors.New("insufficient funds")
+)
+
+type Service struct{ accounts AccountRepository }
+
+func (s *Service) Transfer(ctx context.Context, fromID, toID string, amountCents int64) error {
+	if amountCents <= 0 {
+		return ErrInvalidAmount
+	}
+	from, err := s.accounts.Get(ctx, fromID)
+	if err != nil {
+		return err
+	}
+	to, err := s.accounts.Get(ctx, toID)
+	if err != nil {
+		return err
+	}
+	if to.BalanceCents < amountCents {
+		return ErrInsufficientFunds
+	}
+	from.BalanceCents -= amountCents
+	to.BalanceCents += amountCents
+	return s.accounts.SaveInTransaction(ctx, from, to)
+}

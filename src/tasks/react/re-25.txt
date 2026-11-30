@@ -1,0 +1,22 @@
+interface PriceSummaryProps {
+  subtotal: number;
+  shipping: number;
+  discount: number;
+}
+
+export function PriceSummary({ subtotal, shipping, discount }: PriceSummaryProps) {
+  const total = subtotal + shipping - discount;
+
+  return (
+    <dl>
+      <dt>Subtotal</dt>
+      <dd>{(subtotal / 100).toFixed(2).replace('.', ',')} zł</dd>
+      <dt>Shipping</dt>
+      <dd>{(shipping / 100).toFixed(2).replace('.', ',')} zł</dd>
+      <dt>Discount</dt>
+      <dd>-{(discount / 100).toFixed(2).replace('.', ',')} zł</dd>
+      <dt>Total</dt>
+      <dd>{(total / 100).toFixed(2).replace('.', ',')} zł</dd>
+    </dl>
+  );
+}

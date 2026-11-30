@@ -19,9 +19,12 @@ describe('baza zadań', () => {
       expect(t.code.trim()).not.toBe('');
       expect(t.title).not.toMatch(/bug|błąd/i);
       expect(t.code).not.toMatch(/bug|fixme/i);
-      expect(t.bugs.length).toBeGreaterThanOrEqual(2);
-      expect(t.bugs.length).toBeLessThanOrEqual(4);
+      expect(t.bugs.length).toBeGreaterThanOrEqual(1);
+      expect(t.bugs.length).toBeLessThanOrEqual(2);
       const count = t.code.split('\n').length;
+      expect(count >= 10 && count <= 35, `${count} linii`).toBe(true);
+      const allLines = t.bugs.flatMap(b => b.lines);
+      expect(new Set(allLines).size, 'linie błędów się pokrywają').toBe(allLines.length);
       for (const b of t.bugs) {
         expect(b.lines.length).toBeGreaterThan(0);
         for (const l of b.lines) expect(Number.isInteger(l) && l >= 1 && l <= count, `linia ${l}`).toBe(true);

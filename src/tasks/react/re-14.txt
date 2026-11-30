@@ -1,38 +1,31 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState } from 'react';
 
-export function LoginPage() {
-  const [login, setLogin] = useState('');
-  const [password, setPassword] = useState('');
-  const [error, setError] = useState<string | null>(null);
+interface Order {
+  id: number;
+  number: string;
+  status: number;
+}
 
-  async function handleSubmit(event: FormEvent) {
-    event.preventDefault();
-    try {
-      const res = await fetch('/api/auth/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ login, password }),
-      });
-      if (!res.ok) {
-        setError('Invalid login or password');
-        return;
-      }
-      const { token } = await res.json();
-      localStorage.setItem('token', token);
-      console.log('Logged in', { login, password, token });
-      const next = new URLSearchParams(window.location.search).get('next') ?? '/';
-      window.location.href = next;
-    } catch {
-      setError('Network error, try again');
-    }
-  }
+export function OrderDetails({ orderId }: { orderId: number }) {
+  const [order, setOrder] = useState<Order | null>(null);
+  const [error, setError] = useState(false);
+
+  useEffect(() => {
+    fetch('/api/orders')
+      .then(r => (r.ok ? r.json() : Promise.reject(r.status)))
+      .then((orders: Order[]) => setOrder(orders.find(o => o.id === orderId) ?? null))
+      .catch(() => setError(true));
+  }, [orderId]);
+
+  if (error) return <p>Could not load the order.</p>;
+  if (!order) return <p>Loading...</p>;
 
   return (
-    <form onSubmit={handleSubmit}>
-      <input value={login} onChange={e => setLogin(e.target.value)} autoComplete="username" />
-      <input type="password" value={password} onChange={e => setPassword(e.target.value)} />
-      {error && <p role="alert">{error}</p>}
-      <button type="submit">Sign in</button>
-    </form>
+    <div>
+      <h2>Order {order.number}</h2>
+      {order.status === 3 && <p>Shipped</p>}
+      {order.status === 4 && <p>Delivered</p>}
+      {order.status === 9 && <p>Cancelled</p>}
+    </div>
   );
 }

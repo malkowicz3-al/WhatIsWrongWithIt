@@ -1,0 +1,23 @@
+data class Product(val sku: String, val category: String, val stock: Int, val minStock: Int)
+
+interface ProductRepository {
+    fun findAll(): List<Product>
+    fun findByCategory(category: String): List<Product>
+}
+
+interface SupplierClient { fun order(sku: String, qty: Int) }
+
+class HttpSupplierClient(private val baseUrl: String) : SupplierClient {
+    override fun order(sku: String, qty: Int) { /* ... */ }
+}
+
+class RestockService(private val products: ProductRepository) {
+    private val supplier: SupplierClient = HttpSupplierClient("https://supplier.example.com")
+
+    fun restock(category: String) {
+        products.findAll()
+            .filter { it.category == category }
+            .filter { it.stock < it.minStock }
+            .forEach { supplier.order(it.sku, it.minStock - it.stock) }
+    }
+}

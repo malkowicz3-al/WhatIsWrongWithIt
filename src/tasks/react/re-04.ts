@@ -4,27 +4,21 @@ import type { Task } from '../../types';
 export default {
   id: 're-04',
   language: 'react',
-  title: 'Wyszukiwarka produktów',
-  summary: 'Pole wyszukiwania, które po każdej zmianie frazy pobiera pasujące produkty z API i wyświetla listę.',
+  title: 'Koszyk',
+  summary: 'Koszyk pokazuje produkty, pozwala usunąć pozycję i wylicza kwotę do zapłaty z VAT i kosztem dostawy.',
   code,
   bugs: [
     {
+      lines: [28],
+      category: 'Clean Code',
+      hint: 'Co oznaczają 1.23, 200 i 15?',
+      description: 'Clean Code: reguły biznesowe (VAT, próg darmowej dostawy, koszt dostawy) jako magiczne liczby w JSX. Wynieś do stałych VAT_RATE, FREE_SHIPPING_FROM, SHIPPING_COST i funkcji amountToPay(net) poza komponentem.',
+    },
+    {
       lines: [14],
-      category: 'nie działa',
-      hint: 'Co zwraca funkcja przekazana do useEffect?',
-      description: 'Funkcja async zwraca Promise, a useEffect oczekuje funkcji cleanup albo undefined (TS zgłasza błąd, React ostrzega). Zdefiniuj async funkcję wewnątrz efektu i ją wywołaj.',
-    },
-    {
-      lines: [23],
-      category: 'współbieżność',
-      hint: 'Wpisz szybko „lap”, „lapt”, „laptop” — która odpowiedź wygra?',
-      description: 'Starsze, wolniejsze odpowiedzi mogą nadpisać wyniki nowszej frazy. Użyj AbortController (abort w cleanupie) albo flagi ignore ustawianej w cleanupie.',
-    },
-    {
-      lines: [21],
       category: 'logika',
-      hint: 'Wyszukaj „R&D” albo „C#”.',
-      description: 'Fraza wklejona do URL bez kodowania — & i # psują zapytanie i pozwalają dopisać parametry. Użyj encodeURIComponent(query) albo URLSearchParams.',
+      hint: 'Co zostaje w koszyku po kliknięciu „Remove”?',
+      description: 'Logika: odwrócony warunek — filter zostawia tylko usuwany produkt, a wyrzuca wszystkie pozostałe. Powinno być i.id !== id.',
     },
   ],
 } satisfies Task;

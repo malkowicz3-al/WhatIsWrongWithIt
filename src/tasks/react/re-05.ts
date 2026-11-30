@@ -4,27 +4,15 @@ import type { Task } from '../../types';
 export default {
   id: 're-05',
   language: 'react',
-  title: 'Koszyk',
-  summary: 'Koszyk sklepu: zmiana ilości, dodawanie po dwie sztuki, usuwanie pozycji i suma do zapłaty.',
+  title: 'Przelicznik temperatury',
+  summary: 'Użytkownik wpisuje temperaturę w stopniach Celsjusza, a komponent pokazuje ją w Fahrenheitach.',
   code,
   bugs: [
     {
-      lines: [15],
-      category: 'logika',
-      hint: 'Kiedy suma jest przeliczana?',
-      description: 'useMemo z pustą tablicą zależności liczy sumę tylko raz — po zmianach koszyka Total się nie zmienia. Dodaj [items].',
-    },
-    {
-      lines: [19, 23, 24],
-      category: 'logika',
-      hint: 'O ile wzrośnie ilość po kliknięciu „+2”?',
-      description: 'setItems(items.map(...)) używa items z bieżącego renderu, więc dwa wywołania pod rząd dają +1 zamiast +2. Użyj updatera: setItems(prev => prev.map(...)).',
-    },
-    {
-      lines: [28, 29],
-      category: 'nie działa',
-      hint: 'Czy usunięta pozycja znika z ekranu?',
-      description: 'splice mutuje tablicę ze stanu, a setItems dostaje tę samą referencję — brak re-renderu. Użyj setItems(prev => prev.filter((_, i) => i !== index)).',
+      lines: [5, 7, 8, 9],
+      category: 'KISS',
+      hint: 'Czy fahrenheit musi być osobnym stanem?',
+      description: 'KISS: fahrenheit to stan pochodny synchronizowany efektem — dodatkowy render, chwilowo nieaktualna wartość i powielona wartość startowa 68. Wylicz w renderze: const fahrenheit = celsius * 9 / 5 + 32.',
     },
   ],
 } satisfies Task;

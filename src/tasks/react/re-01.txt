@@ -1,46 +1,31 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 
-interface Message {
-  id: string;
-  author: string;
-  text: string;
+interface Product {
+  id: number;
+  name: string;
+  price: number;
+  stock: number;
 }
 
-export function ChatRoom({ roomId }: { roomId: string }) {
-  const [messages, setMessages] = useState<Message[]>([]);
-  const [online, setOnline] = useState(0);
+export function ProductList({ products }: { products: Product[] }) {
+  const [query, setQuery] = useState('');
+  const [selectedId, setSelectedId] = useState<number | null>(null);
 
-  useEffect(() => {
-    const socket = new WebSocket(`wss://chat.example.com/rooms/${roomId}`);
-    socket.onmessage = event => {
-      const message: Message = JSON.parse(event.data);
-      setMessages(prev => [...prev, message]);
-    };
-  }, [roomId]);
-
-  useEffect(() => {
-    const timer = setInterval(async () => {
-      try {
-        const res = await fetch(`/api/rooms/${roomId}/online`);
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        setOnline(await res.json());
-      } catch (err) {
-        console.error('Failed to load online count', err);
-      }
-    }, 5000);
-    return () => clearInterval(timer);
-  }, []);
+  const visible = products
+    .filter(p => p.name.toLowerCase().includes(query.toLowerCase()))
+    .sort((a, b) => a.price - b.price);
 
   return (
-    <section>
-      <h2>Room {roomId} ({online} online)</h2>
+    <div>
+      <input value={query} onChange={e => setQuery(e.target.value)} placeholder="Search" />
       <ul>
-        {messages.map(m => (
-          <li>
-            <strong>{m.author}:</strong> {m.text}
+        {visible.map(p => (
+          <li key={p.id} className={p.id === selectedId ? 'selected' : ''}>
+            <button onClick={() => setSelectedId(p.id)}>{p.name}</button> {p.price.toFixed(2)} PLN{' '}
+            {p.stock === 0 ? 'Out of stock' : p.stock < 5 ? 'Last items' : p.stock < 20 ? 'Low stock' : 'In stock'}
           </li>
         ))}
       </ul>
-    </section>
+    </div>
   );
 }

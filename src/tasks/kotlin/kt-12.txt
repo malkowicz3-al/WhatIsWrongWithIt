@@ -1,41 +1,23 @@
-class OrderEvent(val id: UUID, val orderId: Long, val type: String)
+data class Document(val name: String, val pages: Int)
 
-interface OrderEventListener {
-    fun isActive(): Boolean
-    fun onEvent(event: OrderEvent)
+interface OfficeDevice {
+    fun print(doc: Document)
+    fun scan(): Document
+    fun fax(doc: Document, number: String)
 }
 
-@Component
-class OrderEventBus {
-    private val log = LoggerFactory.getLogger(OrderEventBus::class.java)
-    private val listeners = mutableListOf<OrderEventListener>()
-    private var lastEvent: OrderEvent? = null
-
-    fun subscribe(listener: OrderEventListener) {
-        listeners.add(listener)
-    }
-
-    fun publish(event: OrderEvent) {
-        if (event == lastEvent) {
-            log.info("Skipping duplicate event ${event.id}")
-            return
-        }
-        lastEvent = event
-        for (listener in listeners) {
-            if (!listener.isActive()) {
-                listeners.remove(listener)
-                continue
-            }
-            listener.onEvent(event)
-        }
-    }
+class OfficePrinter : OfficeDevice {
+    override fun print(doc: Document) { /* ... */ }
+    override fun scan(): Document { throw UnsupportedOperationException() }
+    override fun fax(doc: Document, number: String) { throw UnsupportedOperationException() }
 }
 
-@Component
-class OrderEventConsumer(private val bus: OrderEventBus, private val mapper: ObjectMapper) {
+class MultiFunctionDevice : OfficeDevice {
+    override fun print(doc: Document) { /* ... */ }
+    override fun scan(): Document = Document("scan", 1)
+    override fun fax(doc: Document, number: String) { /* ... */ }
+}
 
-    @KafkaListener(topics = ["orders"])
-    fun consume(message: String) {
-        bus.publish(mapper.readValue(message, OrderEvent::class.java))
-    }
+class PrintQueue(private val device: OfficeDevice) {
+    fun printAll(docs: List<Document>) = docs.forEach { device.print(it) }
 }

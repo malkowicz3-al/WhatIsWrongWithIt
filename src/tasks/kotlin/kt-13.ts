@@ -4,27 +4,21 @@ import type { Task } from '../../types';
 export default {
   id: 'kt-13',
   language: 'kotlin',
-  title: 'Kupony rabatowe',
-  summary: 'Serwis Spring weryfikuje kupon, nalicza procentowy rabat i zwiększa licznik użyć.',
+  title: 'Wysyłka newslettera',
+  summary: 'Serwis wysyła wydanie newslettera do subskrybentów, pomija wypisane adresy i zwraca liczbę wysłanych wiadomości.',
   code,
   bugs: [
     {
-      lines: [24],
-      category: 'logika',
-      hint: 'Ile wynosi 15 / 100 w Kotlinie?',
-      description: 'Dzielenie Int przez Int daje 0, więc rabat zawsze wynosi 0. Użyj BigDecimal(coupon.percent).divide(BigDecimal(100)) albo movePointLeft(2).',
+      lines: [11, 13],
+      category: 'wydajność',
+      hint: 'Ile porównań wykona contains dla 100 000 subskrybentów i 50 000 wypisanych?',
+      description: 'Wydajność: contains na liście w pętli to O(n·m). Przekaż Set<String> (albo zrób unsubscribed.toSet() raz przed filtrem) — sprawdzenie staje się O(1).',
     },
     {
-      lines: [28],
+      lines: [15],
       category: 'logika',
-      hint: 'Czy BigDecimal("0.00") == BigDecimal.ZERO?',
-      description: 'equals w BigDecimal uwzględnia skalę, a wynik ma skalę 2, więc zawsze false. Użyj total.signum() == 0 albo compareTo(BigDecimal.ZERO) == 0.',
-    },
-    {
-      lines: [19, 20],
-      category: 'współbieżność',
-      hint: 'Co się stanie, gdy dwóch klientów użyje ostatniego kuponu w tej samej chwili?',
-      description: 'Odczyt i sprawdzenie limitu bez blokady: obie transakcje przejdą i licznik przekroczy maxUses. Użyj @Lock(PESSIMISTIC_WRITE), @Version albo UPDATE ... WHERE uses < max_uses.',
+      hint: 'Czy zwracana liczba to liczba wysłanych maili?',
+      description: 'Logika: zła zmienna — zwracana jest liczba wszystkich subskrybentów, a nie tych, do których faktycznie poszedł mail. Powinno być recipients.size.',
     },
   ],
 } satisfies Task;

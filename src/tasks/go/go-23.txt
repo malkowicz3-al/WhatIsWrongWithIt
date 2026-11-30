@@ -1,0 +1,22 @@
+package sensors
+
+type Reading struct {
+	SensorID string
+	Value    float64
+}
+
+func Range(readings []Reading) (lo, hi float64) {
+	if len(readings) == 0 {
+		return 0, 0
+	}
+	lo, hi = readings[0].Value, readings[0].Value
+	for _, r := range readings[1:] {
+		if r.Value < lo {
+			lo = r.Value
+		}
+		if r.Value > lo {
+			hi = r.Value
+		}
+	}
+	return lo, hi
+}

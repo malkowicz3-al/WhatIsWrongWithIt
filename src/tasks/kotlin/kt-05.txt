@@ -1,45 +1,32 @@
-data class Notification(val userId: Long, val channel: Channel, val text: String)
+data class User(val email: String, val passwordHash: String)
 
-enum class Channel { EMAIL, SMS, PUSH }
+interface UserRepository {
+    fun existsByEmail(email: String): Boolean
+    fun save(user: User)
+}
 
-@Service
-class NotificationService(
-    private val email: EmailClient,
-    private val sms: SmsClient,
-    private val push: PushClient,
+interface PasswordHasher { fun hash(raw: String): String }
+
+interface Mailer { fun send(to: String, subject: String, html: String) }
+
+class RegistrationService(
+    private val users: UserRepository,
+    private val hasher: PasswordHasher,
+    private val mailer: Mailer,
 ) {
-    private val log = LoggerFactory.getLogger(NotificationService::class.java)
 
-    fun notifyAll(notifications: List<Notification>) {
-        GlobalScope.launch {
-            notifications.forEach { send(it) }
-        }
+    fun register(email: String, password: String): User {
+        require(email.contains("@")) { "Invalid email" }
+        require(password.length >= MIN_PASSWORD_LENGTH) { "Password too short" }
+        require(!users.existsByEmail(email)) { "Email already taken" }
+        val user = User(email, hasher.hash(password))
+        users.save(user)
+        val html = "<h1>Welcome!</h1><p>Your account $email is ready.</p>"
+        mailer.send(email, "Welcome", html)
+        return user
     }
 
-    suspend fun send(notification: Notification) {
-        when (notification.channel) {
-            Channel.EMAIL -> email.send(notification.userId, notification.text)
-            Channel.SMS -> sms.send(notification.userId, notification.text)
-            Channel.PUSH -> push.send(notification.userId, notification.text)
-        }
-    }
-
-    suspend fun sendWithRetry(notification: Notification, attempts: Int = 3): Boolean {
-        repeat(attempts) { attempt ->
-            try {
-                send(notification)
-                return true
-            } catch (e: IOException) {
-                log.warn("Attempt ${attempt + 1} failed for user ${notification.userId}", e)
-                Thread.sleep(1000L * (attempt + 1))
-            }
-        }
-        return false
-    }
-
-    suspend fun broadcast(users: List<Long>, text: String): Int = coroutineScope {
-        val results = users.map { userId -> async { push.trySend(userId, text) } }
-        log.info("Broadcast to ${users.size} users started")
-        results.size
+    companion object {
+        private const val MIN_PASSWORD_LENGTH = 8
     }
 }

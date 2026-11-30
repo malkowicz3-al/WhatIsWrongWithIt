@@ -1,40 +1,23 @@
-@Entity
-data class Customer(
-    @Id @GeneratedValue val id: Long = 0,
-    val email: String,
-    val nickname: String?,
-    val active: Boolean = true,
-)
+import java.math.BigDecimal
 
-interface CustomerRepository : JpaRepository<Customer, Long> {
-    fun findByEmail(email: String): Customer?
+data class Item(val price: BigDecimal, val qty: Int)
+data class Order(val id: Long, val customerType: String, val items: List<Item>)
+
+interface OrderRepository {
+    fun findById(id: Long): Order?
+    fun findAll(): List<Order>
 }
 
-class CustomerNotFoundException(id: Long) : RuntimeException("Customer $id not found")
+class OrderPricing(private val repo: OrderRepository) {
 
-@Service
-class CustomerService(private val repository: CustomerRepository) {
-
-    fun getCustomer(id: Long): Customer =
-        repository.findAll().filter { it.id == id }.firstOrNull()
-            ?: throw CustomerNotFoundException(id)
-
-    fun displayName(id: Long): String {
-        val customer = getCustomer(id)
-        return customer.nickname!!.trim()
+    fun total(orderId: Long): BigDecimal {
+        val order = repo.findAll().first { it.id == orderId }
+        val sum = order.items.sumOf { it.price * it.qty.toBigDecimal() }
+        val discount = when (order.customerType) {
+            "VIP" -> BigDecimal("0.10")
+            "GOLD" -> BigDecimal("0.15")
+            else -> BigDecimal.ZERO
+        }
+        return sum - sum * discount
     }
-
-    fun activeEmails(): List<String> =
-        repository.findAll().filter { it.active }.map { it.email }
-
-    fun isRegistered(email: String): Boolean =
-        repository.findByEmail(email) != null
-}
-
-@RestController
-@RequestMapping("/customers")
-class CustomerController(private val service: CustomerService) {
-
-    @GetMapping("/{id}/name")
-    fun name(@PathVariable id: Long): String = service.displayName(id)
 }

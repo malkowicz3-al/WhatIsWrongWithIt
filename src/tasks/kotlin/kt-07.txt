@@ -1,31 +1,22 @@
-data class Sku(var code: String, var warehouse: String)
+import java.time.LocalDate
 
-data class StockItem(val sku: Sku, val quantity: Int, val reserved: Int = 0)
+data class Booking(val roomId: Int, val from: LocalDate, val to: LocalDate)
 
-class Inventory {
-    private val items = HashMap<Sku, StockItem>()
+interface BookingRepository {
+    fun findByRoom(roomId: Int): List<Booking>
+    fun save(booking: Booking)
+}
 
-    fun add(item: StockItem) {
-        items[item.sku] = item
+class BookingService(private val bookings: BookingRepository) {
+
+    fun book(request: Booking): Booking {
+        require(request.from.isBefore(request.to)) { "Invalid date range" }
+        val taken = bookings.findByRoom(request.roomId).any { overlaps(it, request) }
+        check(!taken) { "Room ${request.roomId} is already booked" }
+        bookings.save(request)
+        return request
     }
 
-    fun find(code: String, warehouse: String): StockItem? = items[Sku(code, warehouse)]
-
-    fun available(code: String, warehouse: String): Int =
-        find(code, warehouse)?.quantity ?: 0
-
-    fun reserve(code: String, warehouse: String, amount: Int): Boolean {
-        val item = find(code, warehouse) ?: return false
-        if (item.quantity - item.reserved < amount) return false
-        item.copy(reserved = item.reserved + amount)
-        return true
-    }
-
-    fun relocate(code: String, from: String, to: String) {
-        val item = find(code, from) ?: throw IllegalArgumentException("Unknown SKU $code in $from")
-        item.sku.warehouse = to
-    }
-
-    fun lowStock(threshold: Int): List<StockItem> =
-        items.values.filter { it.quantity - it.reserved < threshold }.sortedBy { it.sku.code }
+    private fun overlaps(a: Booking, b: Booking): Boolean =
+        a.from.isAfter(b.from) && a.to.isBefore(b.to)
 }
