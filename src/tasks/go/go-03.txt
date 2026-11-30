@@ -8,13 +8,13 @@ import (
 
 func main() {
 	configPath := flag.String("config", "import.yaml", "path to config file")
-	flag.Parse()
 
 	cfg, err := LoadConfig(*configPath)
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "import: %v\n", err)
 		os.Exit(1)
 	}
+	flag.Parse()
 	records, err := ReadRecords(cfg.InputFile)
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "import: %v\n", err)

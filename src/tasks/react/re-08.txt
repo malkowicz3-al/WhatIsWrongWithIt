@@ -20,6 +20,7 @@ export function SalesDashboard() {
   if (error) return <p>Could not load orders.</p>;
   if (!orders) return <p>Loading...</p>;
 
+  const [showDetails, setShowDetails] = useState(false);
   const paid = orders.filter(o => o.status === 'paid');
   const revenue = paid.reduce((sum, o) => sum + o.total, 0);
   const refundRate = orders.length ? paid.length / orders.length : 0;
@@ -29,7 +30,8 @@ export function SalesDashboard() {
       <h2>Sales</h2>
       <p>Orders: {orders.length}</p>
       <p>Revenue: {revenue.toFixed(2)} PLN</p>
-      <p>Refund rate: {(refundRate * 100).toFixed(1)}%</p>
+      <button onClick={() => setShowDetails(s => !s)}>Details</button>
+      {showDetails && <p>Refund rate: {(refundRate * 100).toFixed(1)}%</p>}
     </section>
   );
 }

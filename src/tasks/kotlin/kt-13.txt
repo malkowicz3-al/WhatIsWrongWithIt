@@ -1,8 +1,10 @@
 data class Subscriber(val email: String, val name: String)
 
-interface MailSender { fun send(to: String, subject: String, body: String) }
+open class SmtpMailer {
+    fun send(to: String, subject: String, body: String) { /* ... */ }
+}
 
-class NewsletterService(private val mail: MailSender) {
+class NewsletterService : SmtpMailer() {
 
     fun sendIssue(
         subject: String,
@@ -11,7 +13,7 @@ class NewsletterService(private val mail: MailSender) {
         unsubscribed: List<String>,
     ): Int {
         val recipients = subscribers.filter { !unsubscribed.contains(it.email) }
-        recipients.forEach { mail.send(it.email, subject, "Hi ${it.name},\n\n$body") }
+        recipients.forEach { send(it.email, subject, "Hi ${it.name},\n\n$body") }
         return subscribers.size
     }
 }

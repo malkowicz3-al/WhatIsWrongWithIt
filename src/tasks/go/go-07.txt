@@ -7,6 +7,8 @@ import (
 	"time"
 )
 
+var buf bytes.Buffer
+
 type MonthlySales struct {
 	sales  SalesRepository
 	mailer Mailer
@@ -17,7 +19,6 @@ func (m *MonthlySales) Send(year int, month time.Month, to string) error {
 	if err != nil {
 		return err
 	}
-	var buf bytes.Buffer
 	w := csv.NewWriter(&buf)
 	w.Write([]string{"date", "product", "amount_cents"})
 	for _, s := range sales {

@@ -16,13 +16,14 @@ class RegistrationService(
 ) {
 
     fun register(email: String, password: String): User {
-        require(email.contains("@")) { "Invalid email" }
+        val normalizedEmail = email.apply { trim().lowercase() }
+        require(normalizedEmail.contains("@")) { "Invalid email" }
         require(password.length >= MIN_PASSWORD_LENGTH) { "Password too short" }
-        require(!users.existsByEmail(email)) { "Email already taken" }
-        val user = User(email, hasher.hash(password))
+        require(!users.existsByEmail(normalizedEmail)) { "Email already taken" }
+        val user = User(normalizedEmail, hasher.hash(password))
         users.save(user)
-        val html = "<h1>Welcome!</h1><p>Your account $email is ready.</p>"
-        mailer.send(email, "Welcome", html)
+        val html = "<h1>Welcome!</h1><p>Your account $normalizedEmail is ready.</p>"
+        mailer.send(normalizedEmail, "Welcome", html)
         return user
     }
 

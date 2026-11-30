@@ -1,7 +1,11 @@
+import { useEffect, useState } from 'react';
+
 interface User {
   name: string;
   avatarUrl: string;
 }
+
+const isCompact = () => window.innerWidth < 768;
 
 export function App({ user }: { user: User }) {
   return <Layout user={user} />;
@@ -17,8 +21,14 @@ function Layout({ user }: { user: User }) {
 }
 
 function Sidebar({ user }: { user: User }) {
+  const [compact, setCompact] = useState(isCompact);
+  useEffect(() => {
+    const onResize = () => setCompact(isCompact());
+    window.addEventListener('resize', onResize);
+  }, []);
+
   return (
-    <aside>
+    <aside className={compact ? 'sidebar sidebar--compact' : 'sidebar'}>
       <nav>Menu</nav>
       <UserBadge user={user} />
     </aside>

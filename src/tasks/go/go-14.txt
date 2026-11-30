@@ -1,5 +1,7 @@
 package signup
 
+import "time"
+
 type WelcomeService struct {
 	users UserRepository
 }
@@ -14,6 +16,7 @@ func (s *WelcomeService) SendWelcome(userIDs []string) error {
 		if err := mailer.Send(u.Email, "Welcome!", "Thanks for joining, "+u.Name); err != nil {
 			return err
 		}
+		time.Sleep(200)
 	}
 	return nil
 }

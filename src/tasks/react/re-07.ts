@@ -5,7 +5,7 @@ export default {
   id: 're-07',
   language: 'react',
   title: 'Lista ze stronicowaniem',
-  summary: 'Komponent dzieli listę elementów na strony po 10 i pozwala przechodzić między nimi.',
+  summary: 'Komponent dzieli listę elementów na strony po 10, pozwala przechodzić między nimi i informuje rodzica o numerze otwartej strony (np. żeby zapisać go w adresie URL).',
   code,
   bugs: [
     {
@@ -19,6 +19,12 @@ export default {
       category: 'logika',
       hint: 'Ile elementów faktycznie widać na stronie?',
       description: 'Logika: off-by-one — koniec w slice jest wyłączny, więc - 1 ucina jeden element z każdej strony (widać 9 zamiast 10). Powinno być items.slice(start, start + PAGE_SIZE).',
+    },
+    {
+      lines: [18],
+      category: 'semantyka',
+      hint: 'Jaką wartość ma page zaraz po setPage(next)?',
+      description: 'Odczyt stanu tuż po setState: setPage nie zmienia zmiennej page w bieżącym renderze (to migawka), więc onPageChange dostaje poprzedni numer strony — URL jest zawsze o krok w tyle. Przekaż wartość, którą już znasz: onPageChange(next).',
     },
   ],
 } satisfies Task;

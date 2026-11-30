@@ -20,5 +20,11 @@ export default {
       hint: 'Kto dostaje darmową wysyłkę?',
       description: 'Logika: odwrócone porównanie — darmową wysyłkę dostają zamówienia PONIŻEJ progu. Powinno być orderTotal >= FREE_SHIPPING_FROM.',
     },
+    {
+      lines: [16],
+      category: 'semantyka',
+      hint: 'Co porównuje ===?',
+      description: 'Porównanie referencji: === sprawdza, czy to ten sam obiekt w pamięci, a nie czy napisy są równe — kraj z żądania to zwykle inna instancja niż stała, więc nawet "PL" dostaje stawkę zagraniczną. Do porównania wartości użyj ==.',
+    },
   ],
 } satisfies Task;

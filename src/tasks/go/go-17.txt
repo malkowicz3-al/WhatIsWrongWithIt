@@ -20,3 +20,10 @@ func Page(items []Article, page, size int) []Article {
 	end := min(start+size, len(items))
 	return items[start:end]
 }
+
+func Teaser(a Article) string {
+	if len(a.Title) <= 40 {
+		return a.Title
+	}
+	return a.Title[:40] + "…"
+}

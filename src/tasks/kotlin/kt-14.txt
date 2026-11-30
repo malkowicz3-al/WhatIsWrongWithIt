@@ -2,7 +2,7 @@ import java.math.BigDecimal
 
 data class CartItem(val sku: String, val price: BigDecimal, val qty: Int)
 
-class Cart {
+object Cart {
     private val items = mutableListOf<CartItem>()
     var total: BigDecimal = BigDecimal.ZERO
         private set
@@ -19,8 +19,6 @@ class Cart {
         if (total > DISCOUNT_THRESHOLD) total -= total * DISCOUNT_RATE
     }
 
-    companion object {
-        private val DISCOUNT_THRESHOLD = BigDecimal("500")
-        private val DISCOUNT_RATE = BigDecimal("0.05")
-    }
+    private val DISCOUNT_THRESHOLD = BigDecimal("500")
+    private val DISCOUNT_RATE = BigDecimal("0.05")
 }

@@ -20,3 +20,9 @@ func Range(readings []Reading) (lo, hi float64) {
 	}
 	return lo, hi
 }
+
+func Calibrate(readings []Reading, offset float64) {
+	for _, r := range readings {
+		r.Value += offset
+	}
+}

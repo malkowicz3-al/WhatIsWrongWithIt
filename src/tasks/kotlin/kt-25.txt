@@ -1,5 +1,8 @@
 import java.time.LocalDate
 
+private const val MAX_ATTEMPTS = 3
+private const val RETRY_DELAY_SECONDS = 30L
+
 data class Subscription(val userId: Long, val status: String, val renewsAt: LocalDate)
 
 interface SubscriptionRepository {
@@ -17,12 +20,20 @@ class RenewalJob(
     fun run(today: LocalDate) {
         for (sub in subscriptions.findDueForRenewal(today)) {
             if (sub.status != "ACTIVE") continue
-            val renewed = if (billing.charge(sub.userId)) {
+            val renewed = if (chargeWithRetry(sub.userId)) {
                 sub.copy(renewsAt = sub.renewsAt.plusMonths(1))
             } else {
                 sub.copy(status = "PAST_DUE")
             }
             subscriptions.save(renewed)
         }
+    }
+
+    private fun chargeWithRetry(userId: Long): Boolean {
+        repeat(MAX_ATTEMPTS) {
+            if (billing.charge(userId)) return true
+            Thread.sleep(RETRY_DELAY_SECONDS)
+        }
+        return false
     }
 }

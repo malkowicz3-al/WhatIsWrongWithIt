@@ -1,8 +1,10 @@
+import java.time.Duration
 import java.time.Instant
 
 data class AuditEvent(val userId: Long, val action: String, val at: Instant)
 
 class ActivityReport {
+    private val weekAgo: Instant = Instant.now().minus(Duration.ofDays(7))
 
     fun proc(l: List<AuditEvent>, d: Instant): Map<Long, Int> {
         val tmp = l.filter { it.at.isAfter(d) }
@@ -12,6 +14,8 @@ class ActivityReport {
 
     fun topUsers(events: List<AuditEvent>, since: Instant, limit: Int): List<Long> =
         proc(events, since).entries.sortedByDescending { it.value }.take(limit).map { it.key }
+
+    fun weeklyTop(events: List<AuditEvent>, limit: Int): List<Long> = topUsers(events, weekAgo, limit)
 
     private fun formatLegacy(event: AuditEvent): String =
         "${event.userId};${event.action};${event.at.toEpochMilli()}"

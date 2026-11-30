@@ -5,15 +5,17 @@ import (
 	"fmt"
 	"os"
 	"strconv"
+	"time"
 )
 
 type Config struct {
-	DatabaseURL string
-	Port        int
+	DatabaseURL     string
+	Port            int
+	ShutdownTimeout time.Duration
 }
 
 func Load() (Config, error) {
-	var cfg Config
+	cfg := Config{ShutdownTimeout: 30}
 	if url := os.Getenv("DATABASE_URL"); url != "" {
 		cfg.DatabaseURL = url
 		if p := os.Getenv("PORT"); p != "" {

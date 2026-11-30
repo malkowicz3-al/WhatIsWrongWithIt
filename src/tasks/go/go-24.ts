@@ -9,16 +9,22 @@ export default {
   code,
   bugs: [
     {
-      lines: [15],
+      lines: [20],
       category: 'KISS',
       hint: 'Czy else jest tu potrzebny?',
       description: 'KISS: else po return tylko dodaje wcięcie. Po if userID == "" { return ErrMissingUser } szczęśliwa ścieżka może iść bez else.',
     },
     {
-      lines: [17, 18],
+      lines: [22, 23],
       category: 'Clean Code',
       hint: 'Co zobaczy wywołujący, gdy zapis do magazynu się nie uda?',
-      description: 'Zignorowany błąd (_ =): Record zwraca nil, nawet gdy wpis audytu nie został zapisany. Zwróć wynik: return l.store.Append(event).',
+      description: 'Zignorowany błąd (_ =): Record zwraca nil, nawet gdy wpis audytu nie został zapisany. Zwróć wynik: return l.Append(event).',
+    },
+    {
+      lines: [15],
+      category: 'semantyka',
+      hint: 'Jakie publiczne metody ma Logger?',
+      description: 'Embedding jako dziedziczenie: osadzony EventStore promuje Append i DeleteBefore, więc każdy użytkownik Loggera może skasować dziennik audytu albo dopisać zdarzenie z pominięciem walidacji Record. Trzymaj magazyn w nieeksportowanym polu: type Logger struct{ store EventStore }.',
     },
   ],
 } satisfies Task;

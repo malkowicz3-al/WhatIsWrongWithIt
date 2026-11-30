@@ -2,7 +2,7 @@ import java.time.Instant
 
 interface LogSink { fun write(line: String) }
 
-class EventLogger(
+open class EventLogger(
     private val console: LogSink,
     private val file: LogSink,
 ) {
@@ -14,7 +14,7 @@ class EventLogger(
     }
 }
 
-class CheckoutAudit(private val logger: EventLogger) {
-    fun paymentFailed(orderId: Long) = logger.log("Payment failed for order $orderId", true, false)
-    fun orderPlaced(orderId: Long) = logger.log("Order $orderId placed", false, true)
+class CheckoutAudit(console: LogSink, file: LogSink) : EventLogger(console, file) {
+    fun paymentFailed(orderId: Long) = log("Payment failed for order $orderId", true, false)
+    fun orderPlaced(orderId: Long) = log("Order $orderId placed", false, true)
 }

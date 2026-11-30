@@ -1,13 +1,21 @@
 import type { ReactNode } from 'react';
 
+interface Message {
+  id: number;
+  subject: string;
+}
+
 function If({ condition, children }: { condition: boolean; children: ReactNode }) {
   return condition ? <>{children}</> : null;
 }
 
-export function InboxSummary({ unread, total }: { unread: number; total: number }) {
+export function InboxSummary({ unread, total, messages }: { unread: number; total: number; messages: Message[] }) {
   return (
     <header>
       <h2>Inbox</h2>
+      <If condition={messages.length > 0}>
+        <p>Latest: {messages[0].subject}</p>
+      </If>
       <If condition={unread > 0}>
         <p>You have {unread} unread message{unread > 1 ? '' : 's'}</p>
       </If>

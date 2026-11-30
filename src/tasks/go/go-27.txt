@@ -7,6 +7,15 @@ type Event struct {
 	Text string
 }
 
+type Handler struct {
+	events   []Event
+	pageSize int
+}
+
+func (h *Handler) Events() []Event {
+	return h.events
+}
+
 // Latest returns the last n events.
 func Latest(events []Event, n int, newestFirst bool) []Event {
 	if n > len(events) {

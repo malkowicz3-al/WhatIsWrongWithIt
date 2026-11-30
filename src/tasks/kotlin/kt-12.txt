@@ -19,5 +19,10 @@ class MultiFunctionDevice : OfficeDevice {
 }
 
 class PrintQueue(private val device: OfficeDevice) {
-    fun printAll(docs: List<Document>) = docs.forEach { device.print(it) }
+    val printed = mutableListOf<Document>()
+
+    fun printAll(docs: List<Document>) = docs.forEach {
+        device.print(it)
+        printed += it
+    }
 }

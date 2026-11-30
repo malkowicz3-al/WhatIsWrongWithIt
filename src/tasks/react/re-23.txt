@@ -15,7 +15,7 @@ function MemberRow({ memberId }: { memberId: number }) {
       .then(r => (r.ok ? r.json() : Promise.reject(r.status)))
       .then(setMember)
       .catch(() => setFailed(true));
-  }, [memberId]);
+  });
 
   if (failed) return <li>Unavailable</li>;
   if (!member) return <li>Loading...</li>;

@@ -20,7 +20,7 @@ export function ProductList({ products }: { products: Product[] }) {
       <input value={query} onChange={e => setQuery(e.target.value)} placeholder="Search" />
       <ul>
         {visible.map(p => (
-          <li key={p.id} className={p.id === selectedId ? 'selected' : ''}>
+          <li key={Math.random()} className={p.id === selectedId ? 'selected' : ''}>
             <button onClick={() => setSelectedId(p.id)}>{p.name}</button> {p.price.toFixed(2)} PLN{' '}
             {p.stock === 0 ? 'Out of stock' : p.stock < 5 ? 'Last items' : p.stock < 20 ? 'Low stock' : 'In stock'}
           </li>

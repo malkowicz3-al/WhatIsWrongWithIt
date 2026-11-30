@@ -7,6 +7,7 @@
   --hit: #17a05d;
   --miss: #e5484d;
   --false: #f2994a;
+  --hint: #f5c400; /* ciepły żółty: inny niż zaznaczenie i kolory wyników */
   --graphite: #24272d;
   --hairline: rgba(27, 29, 33, 0.08);
   --fill: rgba(118, 118, 128, 0.12);
@@ -447,7 +448,7 @@ input {
 }
 
 .line.clickable:not(.is-sel):hover {
-  background: rgba(27, 29, 33, 0.035);
+  background-color: rgba(27, 29, 33, 0.035);
 }
 
 .gutter {
@@ -549,6 +550,11 @@ button.gutter:focus-visible {
   --tint: 16%;
 }
 
+/* Podpowiedź: tylko tło okolicy (bez paska), łączy się z zaznaczeniem kandydata. */
+.line.is-hint {
+  background-image: linear-gradient(color-mix(in srgb, var(--hint) 24%, transparent), color-mix(in srgb, var(--hint) 24%, transparent));
+}
+
 .line.is-focus {
   --tint: 20%;
   box-shadow: inset 3px 0 0 var(--ink);
@@ -564,6 +570,23 @@ button.gutter:focus-visible {
   from {
     background-color: transparent;
   }
+}
+
+/* Opis zadania nad kodem (kandydat) */
+
+.task-head {
+  margin: 0 4px 20px;
+}
+
+.task-head h2 {
+  font-size: 22px;
+  font-weight: 650;
+  letter-spacing: -0.015em;
+}
+
+.task-head p {
+  margin-top: 4px;
+  font-size: 16px;
 }
 
 /* Akcje i wyniki kandydata */
@@ -703,6 +726,21 @@ button.gutter:focus-visible {
 
 .bug:focus-visible {
   outline-offset: 0;
+}
+
+.btn.small {
+  height: 32px;
+  margin-top: 10px;
+  padding: 0 14px;
+  font-size: 13.5px;
+}
+
+.btn.small[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--hint) 35%, transparent);
+}
+
+.hint-chip {
+  background: color-mix(in srgb, var(--hint) 35%, transparent);
 }
 
 .bug-hint {

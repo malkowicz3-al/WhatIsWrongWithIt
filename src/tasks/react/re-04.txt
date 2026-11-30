@@ -10,6 +10,10 @@ interface CartItem {
 export function Cart({ initialItems }: { initialItems: CartItem[] }) {
   const [items, setItems] = useState(initialItems);
 
+  function setQty(id: number, qty: number) {
+    setItems(prev => prev.map(i => (i.id === id ? { ...i, qty } : i)));
+  }
+
   function remove(id: number) {
     setItems(prev => prev.filter(i => i.id === id));
   }
@@ -21,7 +25,9 @@ export function Cart({ initialItems }: { initialItems: CartItem[] }) {
       <ul>
         {items.map(i => (
           <li key={i.id}>
-            {i.name} x{i.qty} <button onClick={() => remove(i.id)}>Remove</button>
+            {i.name}{' '}
+            <input type="number" min={1} aria-label="Quantity" value={i.qty} onBlur={e => setQty(i.id, Number(e.target.value))} />
+            <button onClick={() => remove(i.id)}>Remove</button>
           </li>
         ))}
       </ul>

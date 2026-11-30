@@ -16,4 +16,10 @@ class MessageTemplates(private val companyName: String) {
         "Hello ${customer.name},\n\n" +
             "Your account has been closed.\n\n" +
             "Best regards,\n$companyName"
+
+    fun preview(message: String): String = message.also { it.take(PREVIEW_LENGTH) }
+
+    companion object {
+        private const val PREVIEW_LENGTH = 80
+    }
 }

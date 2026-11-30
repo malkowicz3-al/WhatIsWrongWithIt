@@ -11,4 +11,9 @@ class PayrollStats(private val employees: List<Employee>) {
     fun highestPaid(): Employee? = employees.sortedByDescending { it.salary }.firstOrNull()
 
     fun headcount(department: String): Int = employees.count { it.department == department }
+
+    fun salaryOf(name: String): Int? {
+        val employee = employees.first { it.name == name } ?: return null
+        return employee.salary
+    }
 }

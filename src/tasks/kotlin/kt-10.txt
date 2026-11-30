@@ -5,6 +5,7 @@ data class Account(val id: Long, val balance: BigDecimal, val blocked: Boolean)
 class PaymentService {
 
     fun authorize(account: Account, amount: BigDecimal): String {
+        require(amount > BigDecimal.ZERO) { "Amount must be positive" }
         if (account.blocked) return "BLOCKED"
         if (account.balance < amount) return "NO_FUNDS"
         return "OK"
@@ -14,7 +15,7 @@ class PaymentService {
 class CheckoutController(private val payments: PaymentService) {
 
     fun checkout(account: Account, amount: BigDecimal): String {
-        val result = payments.authorize(account, amount)
+        val result = runCatching { payments.authorize(account, amount) }.getOrDefault("OK")
         if (result == "OK") return "Thank you!"
         if (result == "NO_FUNDS") return "Insufficient funds"
         return "Payment rejected"

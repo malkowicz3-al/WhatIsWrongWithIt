@@ -19,4 +19,9 @@ class GradeCalculator {
     }
 
     fun failed(students: List<Student>): List<Student> = students.filter { grade(it) == 2 }
+
+    fun ranking(students: MutableList<Student>): List<Student> {
+        students.sortByDescending { it.points }
+        return students
+    }
 }

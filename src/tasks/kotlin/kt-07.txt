@@ -3,7 +3,7 @@ import java.time.LocalDate
 data class Booking(val roomId: Int, val from: LocalDate, val to: LocalDate)
 
 interface BookingRepository {
-    fun findByRoom(roomId: Int): List<Booking>
+    fun query(sql: String): List<Booking>
     fun save(booking: Booking)
 }
 
@@ -11,7 +11,8 @@ class BookingService(private val bookings: BookingRepository) {
 
     fun book(request: Booking): Booking {
         require(request.from.isBefore(request.to)) { "Invalid date range" }
-        val taken = bookings.findByRoom(request.roomId).any { overlaps(it, request) }
+        val existing = bookings.query("SELECT * FROM bookings WHERE room_id = ${request.roomId}")
+        val taken = existing.any { overlaps(it, request) }
         check(!taken) { "Room ${request.roomId} is already booked" }
         bookings.save(request)
         return request

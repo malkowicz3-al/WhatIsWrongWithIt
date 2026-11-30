@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useRef, useState, type FormEvent } from 'react';
 
 const MIN_MESSAGE_LENGTH = 10;
 
@@ -6,10 +6,12 @@ export function ContactForm() {
   const [email, setEmail] = useState('');
   const [message, setMessage] = useState('');
   const [status, setStatus] = useState<'idle' | 'invalid' | 'sent' | 'failed'>('idle');
+  const sending = useRef(false);
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     if (message.trim().length > MIN_MESSAGE_LENGTH) { setStatus('invalid'); return; }
+    sending.current = true;
     try {
       const res = await fetch('/api/contact', {
         method: 'POST',
@@ -19,6 +21,8 @@ export function ContactForm() {
       setStatus(res.ok ? 'sent' : 'failed');
     } catch {
       setStatus('failed');
+    } finally {
+      sending.current = false;
     }
   }
 
@@ -29,7 +33,7 @@ export function ContactForm() {
       <textarea aria-label="Message" value={message} onChange={e => setMessage(e.target.value)} />
       {status === 'invalid' && <p>Message is too short.</p>}
       {status === 'failed' && <p>Could not send the message.</p>}
-      <button>Send</button>
+      <button disabled={sending.current}>Send</button>
     </form>
   );
 }

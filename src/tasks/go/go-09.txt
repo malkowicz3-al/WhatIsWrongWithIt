@@ -14,7 +14,7 @@ type Service struct {
 }
 
 func (s *Service) Recent(ctx context.Context, limit int) ([]OrderView, error) {
-	orders, err := s.orders.Recent(ctx, limit)
+	orders, err := s.orders.Recent(context.Background(), limit)
 	if err != nil {
 		return nil, err
 	}

@@ -4,7 +4,9 @@ interface PriceSummaryProps {
   discount: number;
 }
 
-export function PriceSummary({ subtotal, shipping, discount }: PriceSummaryProps) {
+export function PriceSummary(props: PriceSummaryProps) {
+  if (props.discount > props.subtotal) props.discount = props.subtotal;
+  const { subtotal, shipping, discount } = props;
   const total = subtotal + shipping - discount;
 
   return (

@@ -1,6 +1,9 @@
+import { useId } from 'react';
+
 type Status = 'active' | 'pending' | 'suspended' | 'deleted';
 
-export function StatusBadge({ status }: { status: Status }) {
+export function StatusBadge({ status, description }: { status: Status; description: string }) {
+  const tooltipId = useId();
   const color =
     status === 'active'
       ? 'green'
@@ -10,5 +13,10 @@ export function StatusBadge({ status }: { status: Status }) {
           ? 'red'
           : 'gray';
 
-  return <span className={`badge badge--${color}`}>{status}</span>;
+  return (
+    <span className="badge badge--${color}" aria-describedby={tooltipId}>
+      {status}
+      <span role="tooltip" id={tooltipId}>{description}</span>
+    </span>
+  );
 }

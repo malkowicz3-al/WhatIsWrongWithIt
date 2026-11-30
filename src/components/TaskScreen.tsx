@@ -1,5 +1,5 @@
 import { useEffect, useState, type CSSProperties } from 'react';
-import { score } from '../score';
+import { score, toggleHint } from '../score';
 import { useSession } from '../session';
 import type { Task, TaskState } from '../types';
 import { BugPanel } from './BugPanel';
@@ -21,7 +21,9 @@ export function TaskScreen({ role, setKey, tasks }: Props) {
   const index = Math.min(session.index, tasks.length);
   const task = tasks[index] as Task | undefined;
   const state = (task && session.tasks[task.id]) || NONE;
-  const result = task && score(task.bugs, state.selected);
+  const hints = state.hints ?? [];
+  const hintsShown = state.hintsShown ?? [];
+  const result = task && score(task.bugs, state.selected, hintsShown);
 
   useEffect(() => {
     // Tytuł okna widać przy wyborze okna do udostępnienia.
@@ -45,6 +47,8 @@ export function TaskScreen({ role, setKey, tasks }: Props) {
     setTaskState(task.id, st =>
       st.checked ? st : { ...st, selected: st.selected.includes(line) ? st.selected.filter(l => l !== line) : [...st.selected, line] },
     );
+
+  const onHint = (bug: number) => task && setTaskState(task.id, st => toggleHint(st, bug));
 
   return (
     <div className={'screen ' + role}>
@@ -85,12 +89,19 @@ export function TaskScreen({ role, setKey, tasks }: Props) {
         ) : (
           <>
             <div className="work">
+              {!recruiter && (
+                <div className="task-head">
+                  <h2>{task.title}</h2>
+                  <p className="muted">{task.summary}</p>
+                </div>
+              )}
               <CodeSheet
                 key={task.id}
                 task={task}
                 selected={state.selected}
                 checked={state.checked}
                 reveal={recruiter}
+                hints={hints}
                 focus={hover === null ? [] : task.bugs[hover]?.lines}
                 onToggle={recruiter ? undefined : toggle}
               />
@@ -99,7 +110,7 @@ export function TaskScreen({ role, setKey, tasks }: Props) {
                   <button
                     type="button"
                     className="btn"
-                    disabled={!state.checked && !state.selected.length}
+                    disabled={!state.checked && !state.selected.length && !hintsShown.length}
                     onClick={() => setTaskState(task.id, () => null)}
                   >
                     Resetuj zadanie
@@ -107,6 +118,7 @@ export function TaskScreen({ role, setKey, tasks }: Props) {
                   {state.checked ? (
                     <p className="counter" aria-live="polite">
                       <strong>{result.found.length}/{task.bugs.length} znalezione</strong>
+                      {result.hinted.length > 0 && <span className="muted">, {result.hinted.length} z podpowiedzią</span>}
                       {result.falseAlarms.length > 0 && <span className="muted"> · fałszywe alarmy: {result.falseAlarms.length}</span>}
                     </p>
                   ) : (
@@ -134,7 +146,7 @@ export function TaskScreen({ role, setKey, tasks }: Props) {
                 </ol>
               )}
             </div>
-            {recruiter && <BugPanel task={task} selected={state.selected} checked={state.checked} onHover={setHover} />}
+            {recruiter && <BugPanel task={task} selected={state.selected} checked={state.checked} hints={hints} hintsShown={hintsShown} onHint={onHint} onHover={setHover} />}
           </>
         )}
       </main>

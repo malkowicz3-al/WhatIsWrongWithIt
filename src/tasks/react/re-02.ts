@@ -20,5 +20,11 @@ export default {
       hint: 'Czym różnią się trzy handlery?',
       description: 'DRY: trzy handlery różnią się tylko nazwą pola. Wystarczy jeden z atrybutem name na inpucie: setUser(u => u && { ...u, [e.target.name]: e.target.value }).',
     },
+    {
+      lines: [19],
+      category: 'semantyka',
+      hint: 'Co się stanie, gdy rodzic przekaże inne userId?',
+      description: 'Brakująca zależność efektu: efekt używa userId, ale ma pustą tablicę zależności, więc uruchamia się tylko przy montowaniu — po zmianie userId formularz dalej pokazuje (i zapisuje) poprzedniego użytkownika. Dodaj userId do zależności: }, [userId]).',
+    },
   ],
 } satisfies Task;

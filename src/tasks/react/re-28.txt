@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 
 interface Row {
   region: string;
@@ -6,7 +6,8 @@ interface Row {
 }
 
 export function SalesReport({ rows }: { rows: Row[] }) {
-  const [note, setNote] = useState('');
+  const [note, setNote] = useState(() => localStorage.getItem('report-note') ?? '');
+  useMemo(() => localStorage.setItem('report-note', note), [note]);
 
   const totals = new Map<string, number>();
   for (const r of rows) totals.set(r.region, (totals.get(r.region) ?? 0) + r.amount);

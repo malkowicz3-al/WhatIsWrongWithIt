@@ -5,14 +5,21 @@ import java.time.temporal.ChronoUnit
 data class Room(val number: Int, val pricePerNight: BigDecimal, val capacity: Int)
 data class Stay(val room: Room, val checkIn: LocalDate, val checkOut: LocalDate, val guests: Int)
 
-class StayPricing(private val cityTaxPerGuestNight: BigDecimal) {
+open class StayPricing(private val cityTaxPerGuestNight: BigDecimal) {
+    private val priceFactor: BigDecimal = seasonFactor()
+
+    protected open fun seasonFactor(): BigDecimal = BigDecimal.ONE
 
     fun total(stay: Stay, includeCityTax: Boolean): BigDecimal {
         require(stay.guests <= stay.room.capacity) { "Too many guests" }
         val nights = ChronoUnit.DAYS.between(stay.checkIn, stay.checkOut).toBigDecimal()
         val guests = stay.guests.toBigDecimal()
-        val roomCost = stay.room.pricePerNight * guests
+        val roomCost = stay.room.pricePerNight * guests * priceFactor
         if (!includeCityTax) return roomCost
         return roomCost + cityTaxPerGuestNight * guests * nights
     }
+}
+
+class HighSeasonPricing(cityTax: BigDecimal, private val surcharge: BigDecimal) : StayPricing(cityTax) {
+    override fun seasonFactor(): BigDecimal = BigDecimal.ONE + surcharge
 }

@@ -8,6 +8,7 @@ const byScore = (a: Player, b: Player) => a.score - b.score;
 
 export function Leaderboard({ players }: { players: Player[] }) {
   const podium = players.sort(byScore).slice(0, 3);
+  if (podium.length > 0) podium[0].name += ' (leader)';
 
   return (
     <ol>

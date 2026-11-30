@@ -1,4 +1,5 @@
 import java.io.File
+import java.time.DayOfWeek
 import java.time.LocalDate
 
 data class Sale(val product: String, val quantity: Int, val date: LocalDate)
@@ -17,5 +18,12 @@ class DailyReportJob(private val sales: SalesRepository) {
             append("</table>")
         }
         File("/var/reports/sales-$date.html").writeText(html)
+    }
+
+    fun runRange(from: LocalDate, to: LocalDate) {
+        generateSequence(from) { it.plusDays(1) }.takeWhile { !it.isAfter(to) }.forEach { day ->
+            if (day.dayOfWeek == DayOfWeek.SUNDAY) return
+            run(day)
+        }
     }
 }

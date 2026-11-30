@@ -1,16 +1,17 @@
-import { useCallback, useMemo } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 
 export function Rating({ value, onChange }: { value: number; onChange: (value: number) => void }) {
-  const label = useMemo(() => `${value} / 5`, [value]);
-  const handleClick = useCallback((stars: number) => onChange(stars), [onChange]);
+  const [current, setCurrent] = useState(value);
+  const label = useMemo(() => `${current} / 5`, [current]);
+  const handleClick = useCallback((stars: number) => { setCurrent(stars); onChange(stars); }, [onChange]);
 
   return (
     <div>
-      <button aria-label="1 star" aria-pressed={value >= 1} onClick={() => handleClick(1)}>★</button>
-      <button aria-label="2 stars" aria-pressed={value >= 2} onClick={() => handleClick(2)}>★</button>
-      <button aria-label="3 stars" aria-pressed={value >= 3} onClick={() => handleClick(3)}>★</button>
-      <button aria-label="4 stars" aria-pressed={value >= 4} onClick={() => handleClick(4)}>★</button>
-      <button aria-label="5 stars" aria-pressed={value >= 5} onClick={() => handleClick(5)}>★</button>
+      <button aria-label="1 star" aria-pressed={current >= 1} onClick={() => handleClick(1)}>★</button>
+      <button aria-label="2 stars" aria-pressed={current >= 2} onClick={() => handleClick(2)}>★</button>
+      <button aria-label="3 stars" aria-pressed={current >= 3} onClick={() => handleClick(3)}>★</button>
+      <button aria-label="4 stars" aria-pressed={current >= 4} onClick={() => handleClick(4)}>★</button>
+      <button aria-label="5 stars" aria-pressed={current >= 5} onClick={() => handleClick(5)}>★</button>
       <span>{label}</span>
     </div>
   );

@@ -7,6 +7,7 @@ data class Invoice(val number: String, val lines: List<InvoiceLine>, val issuedA
 }
 
 class InvoiceCalculator {
+    private val today: LocalDate = LocalDate.now()
 
     fun gross(invoice: Invoice): BigDecimal = invoice.net * BigDecimal("1.23")
 
@@ -14,5 +15,5 @@ class InvoiceCalculator {
 
     fun dueDate(invoice: Invoice): LocalDate = invoice.issuedAt.plusDays(14)
 
-    fun isOverdue(invoice: Invoice, today: LocalDate): Boolean = today.isAfter(dueDate(invoice))
+    fun isOverdue(invoice: Invoice): Boolean = today.isAfter(dueDate(invoice))
 }

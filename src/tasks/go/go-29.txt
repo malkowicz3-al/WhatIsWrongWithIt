@@ -3,11 +3,13 @@ package bank
 import (
 	"context"
 	"errors"
+	"fmt"
 )
 
 var (
 	ErrInvalidAmount     = errors.New("amount must be positive")
 	ErrInsufficientFunds = errors.New("insufficient funds")
+	ErrSameAccount       = errors.New("source and target account are the same")
 )
 
 type Service struct{ accounts AccountRepository }
@@ -16,13 +18,16 @@ func (s *Service) Transfer(ctx context.Context, fromID, toID string, amountCents
 	if amountCents <= 0 {
 		return ErrInvalidAmount
 	}
+	if fromID == toID {
+		return ErrSameAccount
+	}
 	from, err := s.accounts.Get(ctx, fromID)
 	if err != nil {
-		return err
+		return fmt.Errorf("get source account: %v", err)
 	}
 	to, err := s.accounts.Get(ctx, toID)
 	if err != nil {
-		return err
+		return fmt.Errorf("get target account: %v", err)
 	}
 	if to.BalanceCents < amountCents {
 		return ErrInsufficientFunds

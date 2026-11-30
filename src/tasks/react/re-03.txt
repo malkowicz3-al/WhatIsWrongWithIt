@@ -5,7 +5,6 @@ export function SignUpForm({ onSubmit }: { onSubmit: (email: string, password: s
   const [password, setPassword] = useState('');
 
   function handleSubmit(e: FormEvent) {
-    e.preventDefault();
     onSubmit(email, password);
   }
 

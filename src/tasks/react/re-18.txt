@@ -29,7 +29,7 @@ export function BlogSidebar() {
       <h3>Popular</h3>
       <ul>{posts.map(p => <li key={p.id}>{p.title}</li>)}</ul>
       <h3>Tags</h3>
-      <ul>{tags.map(t => <li key={t.id}>{t.name}</li>)}</ul>
+      <p>{tags.join(', ')}</p>
     </aside>
   );
 }

@@ -1,10 +1,14 @@
 package users
 
-import "net/http"
+import (
+	"net/http"
+	"strings"
+)
 
 type Service struct{ repo Repository }
 
 func (s *Service) Register(u User) string {
+	strings.ToLower(u.Email)
 	if u.Name == "" || u.Email == "" {
 		return "INVALID"
 	}

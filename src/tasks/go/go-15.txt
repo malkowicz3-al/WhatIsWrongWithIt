@@ -5,6 +5,11 @@ import (
 	"time"
 )
 
+type WeatherClient interface {
+	Forecast(city string) (Forecast, error)
+	Current(city string) (Conditions, error)
+}
+
 type Client struct {
 	baseURL   string
 	apiKey    string
@@ -14,7 +19,7 @@ type Client struct {
 	http      *http.Client
 }
 
-func NewClient(baseURL, apiKey, userAgent, region string, retries int, timeout time.Duration) *Client {
+func NewClient(baseURL, apiKey, userAgent, region string, retries int, timeout time.Duration) WeatherClient {
 	return &Client{
 		baseURL:   baseURL,
 		apiKey:    userAgent,

@@ -7,11 +7,12 @@ interface ArticleRepository {
 }
 
 class ArticleListing(private val articles: ArticleRepository) {
+    private val articleCount by lazy { articles.count() }
 
     fun page(page: Int, size: Int): Page<Article> {
         require(page >= 1 && size > 0) { "Invalid paging" }
         val offset = page * size
-        val totalPages = articles.count() / size
+        val totalPages = articleCount / size
         return Page(articles.find(offset, size), page, totalPages)
     }
 }

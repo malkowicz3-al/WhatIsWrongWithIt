@@ -4,6 +4,7 @@ data class OrderLine(val productId: Long, val qty: Int)
 interface ProductRepository {
     fun findById(id: Long): Product?
     fun findAllById(ids: Collection<Long>): List<Product>
+    fun save(product: Product)
 }
 
 class StockChecker(private val products: ProductRepository) {
@@ -15,5 +16,11 @@ class StockChecker(private val products: ProductRepository) {
             if (product.stock <= line.qty) missing += product.name
         }
         return missing
+    }
+
+    fun reserve(line: OrderLine) {
+        val product = products.findById(line.productId) ?: error("Unknown product ${line.productId}")
+        product.copy(stock = product.stock - line.qty)
+        products.save(product)
     }
 }

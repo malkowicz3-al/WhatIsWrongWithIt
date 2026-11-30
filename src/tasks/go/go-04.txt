@@ -10,9 +10,15 @@ type Notifier struct {
 	email EmailClient
 	sms   SMSClient
 	slack SlackClient
+	sent  map[string]int
+}
+
+func NewNotifier(email EmailClient, sms SMSClient, slack SlackClient) *Notifier {
+	return &Notifier{email: email, sms: sms, slack: slack}
 }
 
 func (n *Notifier) Send(note Notification) error {
+	n.sent[note.Channel]++
 	switch note.Channel {
 	case "email":
 		return n.email.Send(note.To, note.Message)

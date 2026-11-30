@@ -1,9 +1,15 @@
 data class Score(val player: String, val points: Int)
 
 class Leaderboard {
+    private val bannedPlayers: MutableSet<String> get() = mutableSetOf()
+
+    fun ban(player: String) {
+        bannedPlayers += player
+    }
 
     fun top(scores: List<Score>, limit: Int): List<Score> {
         val bestPerPlayer = scores
+            .filter { it.player !in bannedPlayers }
             .groupBy { it.player }
             .map { (_, list) -> list.maxBy { it.points } }
         return bestPerPlayer.sortedBy { it.points }.take(limit)

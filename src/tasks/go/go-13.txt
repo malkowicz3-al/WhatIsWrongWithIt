@@ -11,7 +11,7 @@ type Line struct {
 }
 
 func Shortages(stock []Product, order []Line) []Line {
-	var short []Line
+	short := make([]Line, len(order))
 	for _, l := range order {
 		for _, p := range stock {
 			if p.SKU != l.SKU {

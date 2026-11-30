@@ -1,9 +1,13 @@
 import java.math.BigDecimal
 import java.time.Duration
 
-data class ParkingTicket(val plate: String, val zone: String, val parked: Duration)
+class Zone(val code: String) {
+    override fun equals(other: Any?): Boolean = other is Zone && other.code == code
+}
 
-class ParkingFeeCalculator(private val ratesByZone: Map<String, BigDecimal>) {
+data class ParkingTicket(val plate: String, val zone: Zone, val parked: Duration)
+
+class ParkingFeeCalculator(private val ratesByZone: Map<Zone, BigDecimal>) {
 
     fun fee(ticket: ParkingTicket, discountCode: String?): BigDecimal {
         val rate = ratesByZone.getValue(ticket.zone)

@@ -12,7 +12,10 @@ func (s *PaymentService) Pay(orderID string, card Card) string {
 		return "order_not_found"
 	}
 	gateway := NewStripeGateway(os.Getenv("STRIPE_KEY"))
-	if err := gateway.Charge(card, order.TotalCents); err != nil {
+	if err := gateway.Charge(card, order.TotalCents, orderID); err != nil {
+		if err.Error() == "card declined" {
+			return "card_declined"
+		}
 		return "payment_failed"
 	}
 	if err := s.orders.MarkPaid(orderID); err != nil {

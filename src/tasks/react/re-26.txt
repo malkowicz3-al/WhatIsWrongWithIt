@@ -16,3 +16,7 @@ export function SecondaryButton({ children, onClick }: ButtonProps) {
 export function DangerButton({ children, onClick }: ButtonProps) {
   return <button className="btn btn-danger" onClick={onClick}>{children}</button>;
 }
+
+export function LinkButton({ children, href }: { children: ReactNode; href: string }) {
+  return <button className="btn btn-link" onClick={() => { window.location.href = href; }}>{children}</button>;
+}

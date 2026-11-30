@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"image"
 	"image/jpeg"
+	"strings"
 )
 
 type Storage interface {
@@ -30,5 +31,5 @@ func (t *Thumbnailer) Create(path string) error {
 	}
 	var out bytes.Buffer
 	_ = jpeg.Encode(&out, resize(img, t.width), nil)
-	return t.storage.Write("thumbs/"+path, out.Bytes())
+	return t.storage.Write("thumbs/"+strings.Replace(path, "/", "_", 1), out.Bytes())
 }

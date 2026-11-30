@@ -10,12 +10,23 @@ function reducer(state: { isOpen: boolean }, action: Action) {
   }
 }
 
-export function AccordionItem({ title, children }: { title: string; children: ReactNode }) {
+interface AccordionItemProps {
+  title: string;
+  children: ReactNode;
+  onToggle: (isOpen: boolean) => void;
+}
+
+export function AccordionItem({ title, children, onToggle }: AccordionItemProps) {
   const [state, dispatch] = useReducer(reducer, { isOpen: false });
+
+  function toggle() {
+    dispatch({ type: 'TOGGLE' });
+    onToggle(state.isOpen);
+  }
 
   return (
     <div>
-      <button aria-expanded={state.isOpen} onClick={() => dispatch({ type: 'TOGGLE' })}>
+      <button aria-expanded={state.isOpen} onClick={toggle}>
         {title}
       </button>
       {state.isOpen && <div>{children}</div>}

@@ -85,11 +85,11 @@ Bieżący indeks zadania NIE jest w URL — jest w stanie sesji (synchronizowany
 ## Stan sesji
 
 ```ts
-interface TaskState { selected: number[]; checked: boolean }   // linie 1-based
+interface TaskState { selected: number[]; checked: boolean; hints?: number[]; hintsShown?: number[] } // linie 1-based; hints = indeksy błędów z włączonym podświetleniem, hintsShown = kiedykolwiek włączone (tylko rośnie); brak = []
 interface Session { index: number; tasks: Record<string, TaskState> } // index === tasks.length -> Summary
 ```
 
-Brak wpisu w `tasks[id]` = `{ selected: [], checked: false }`. Kliknięcie linii: toggle w `selected` (ignorowane gdy `checked` albo `role === 'recruiter'`). Sprawdź: `checked = true`. Resetuj: usuń wpis. Nawigacja: `index ± 1` (obie role).
+Brak wpisu w `tasks[id]` = `{ selected: [], checked: false }`. Kliknięcie linii: toggle w `selected` (ignorowane gdy `checked` albo `role === 'recruiter'`). Podpowiedź (tylko rekruter, przed sprawdzeniem): toggle indeksu w `hints` (`toggleHint`); włączenie dopisuje też do `hintsShown`, więc ukryta podpowiedź nadal liczy się jako „z podpowiedzią”. Sprawdź: `checked = true`. Resetuj: usuń wpis (czyści też `hints` i `hintsShown`). Nawigacja: `index ± 1` (obie role).
 Stan żyje tylko w pamięci okien; przeładowanie jednego okna odzyskuje stan z drugiego (patrz `hello`). Zamknięcie obu = utrata (zgodnie ze SPEC: bez zapisu wyników).
 
 ## Synchronizacja (BroadcastChannel)
@@ -115,11 +115,13 @@ Wysyłka jest w `update`, nie w updaterze `setState` ani w efekcie na `session` 
 
 ```ts
 // src/score.ts
-export function score(bugs: Bug[], selected: number[]): {
+export function score(bugs: Bug[], selected: number[], hintsShown: number[] = []): {
   found: number[];       // indeksy bugów z >= 1 zaznaczoną linią
   missed: number[];      // indeksy pozostałych bugów
   falseAlarms: number[]; // zaznaczone linie nienależące do żadnego buga
+  hinted: number[];      // found z podpowiedzią (z hintsShown, także później ukrytą)
 }
+export function hintArea(bugs, hints, lineCount): Set<number> // suma okolic ±2 wokół każdej linii błędu, przycięta; CodeSheet przed sprawdzeniem
 ```
 Używana przez `CodeSheet` (kolory linii), `TaskScreen` (licznik „3/4 znalezione”) i `Summary`. Linia należąca do trafionego buga = zielona, do pominiętego = czerwona, fałszywy alarm = pomarańczowa.
 

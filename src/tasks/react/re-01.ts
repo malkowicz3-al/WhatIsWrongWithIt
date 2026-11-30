@@ -20,5 +20,11 @@ export default {
       hint: 'Jak szybko da się odczytać ten warunek?',
       description: 'Clean Code: zagnieżdżone ternary z magicznymi progami wpisane w JSX. Wydziel funkcję stockLabel(stock) z wczesnymi return i nazwanymi stałymi (np. LAST_ITEMS = 5, LOW_STOCK = 20).',
     },
+    {
+      lines: [23],
+      category: 'semantyka',
+      hint: 'Czy ten sam produkt ma ten sam key w kolejnych renderach?',
+      description: 'Losowy key: Math.random() daje nowy key przy każdym renderze, więc React uznaje każdy wiersz za nowy — odmontowuje i tworzy na nowo cały DOM listy (np. kliknięty przycisk traci fokus, a każde wpisanie znaku przebudowuje wszystkie wiersze). Key ma być stabilny i unikalny: key={p.id}.',
+    },
   ],
 } satisfies Task;

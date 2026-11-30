@@ -1,5 +1,7 @@
 package pricing
 
+import "errors"
+
 const (
 	vipDiscountPercent       = 10
 	clearanceDiscountPercent = 30
@@ -8,6 +10,13 @@ const (
 type Product struct {
 	Name       string
 	PriceCents int64
+}
+
+func NewProduct(name string, priceCents int64) (Product, error) {
+	if name == "" || priceCents <= 0 {
+		return Product{}, errors.New("invalid product")
+	}
+	return Product{Name: name, PriceCents: priceCents}, nil
 }
 
 func FinalPrice(p Product, vip, clearance bool) int64 {

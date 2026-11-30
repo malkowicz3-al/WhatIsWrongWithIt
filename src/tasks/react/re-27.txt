@@ -1,14 +1,19 @@
+export const cart = { itemCount: 0 };
+
+export function addToCart() {
+  cart.itemCount += 1;
+}
+
 interface CartIconProps {
-  itemCount: number;
   isNotLoggedIn: boolean;
 }
 
-export function CartIcon({ itemCount, isNotLoggedIn }: CartIconProps) {
+export function CartIcon({ isNotLoggedIn }: CartIconProps) {
   return (
     <a href={!isNotLoggedIn ? '/cart' : '/login'} className="cart-icon">
       <img src="/icons/cart.svg" alt="" />
       Cart
-      {itemCount && <span className="badge">{itemCount}</span>}
+      {cart.itemCount && <span className="badge">{cart.itemCount}</span>}
     </a>
   );
 }

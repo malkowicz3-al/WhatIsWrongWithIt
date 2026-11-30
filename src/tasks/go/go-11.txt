@@ -12,18 +12,23 @@ type Account struct {
 	Name  string
 }
 
-type Service struct{ repo Repository }
+type Repository interface {
+	Insert(a Account) error
+	Update(id string, a Account) error
+}
+
+type Service struct{ Repository }
 
 func (s *Service) Create(a Account) error {
 	if !strings.Contains(a.Email, "@") || strings.TrimSpace(a.Name) == "" {
 		return ErrInvalidAccount
 	}
-	return s.repo.Insert(a)
+	return s.Insert(a)
 }
 
 func (s *Service) Update(id string, a Account) error {
 	if !strings.Contains(a.Email, "@") || strings.TrimSpace(a.Name) == "" {
 		return ErrInvalidAccount
 	}
-	return s.repo.Update(id, a)
+	return s.Repository.Update(id, a)
 }

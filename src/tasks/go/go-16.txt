@@ -23,5 +23,5 @@ func average(players []Player) float64 {
 	for _, p := range players {
 		sum += p.Score
 	}
-	return float64(sum) / float64(len(players))
+	return float64(sum / len(players))
 }

@@ -9,10 +9,16 @@ export default {
   code,
   bugs: [
     {
-      lines: [11, 12, 13, 17, 24, 25, 26, 30],
+      lines: [12, 13, 14, 18, 25, 26, 27, 31],
       category: 'DRY',
       hint: 'Czym właściwie różnią się te dwa handlery?',
       description: 'DRY: parsowanie i walidacja ID oraz obsługa błędów są skopiowane — handlery różnią się tylko wywołaniem repo. Wydziel func projectID(r *http.Request) (int, error) albo wspólny handler przyjmujący akcję func(ctx, id) error.',
+    },
+    {
+      lines: [30],
+      category: 'semantyka',
+      hint: 'Co, gdy klient przerwie żądanie DELETE?',
+      description: 'Zignorowany kontekst żądania: context.Background() zamiast r.Context() — anulowanie żądania, timeouty i wartości z middleware (np. trace ID) nie docierają do repozytorium. Przekaż r.Context(), jak w Archive.',
     },
   ],
 } satisfies Task;

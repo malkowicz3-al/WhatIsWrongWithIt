@@ -9,10 +9,16 @@ export default {
   code,
   bugs: [
     {
-      lines: [17, 19, 21, 24, 27, 30],
+      lines: [19, 21, 23, 26, 29, 32],
       category: 'KISS',
       hint: 'Czy te trzy poziomy zagnieżdżenia są potrzebne?',
       description: 'KISS: piramida zagnieżdżonych if/else, a obsługa błędu jest daleko od warunku. Użyj wczesnych powrotów: if cfg.DatabaseURL == "" { return ..., errors.New(...) }, potem PORT, potem Atoi — bez else.',
+    },
+    {
+      lines: [18],
+      category: 'semantyka',
+      hint: 'Ile wynosi ShutdownTimeout?',
+      description: 'Jednostka time.Duration: liczba 30 to 30 nanosekund, nie 30 sekund — zamknięcie aplikacji nie poczeka na żadne żądanie. Napisz ShutdownTimeout: 30 * time.Second.',
     },
   ],
 } satisfies Task;

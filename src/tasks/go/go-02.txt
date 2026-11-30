@@ -9,7 +9,7 @@ type Invoice struct {
 }
 
 type Store interface {
-	ListInvoices() []Invoice
+	ListInvoices() ([]Invoice, error)
 	SaveInvoice(inv Invoice) error
 	DeleteCustomer(id string) error
 	ExportCSV(path string) error
@@ -18,12 +18,16 @@ type Store interface {
 
 type Reminder struct{ store Store }
 
-func (r *Reminder) Overdue(now time.Time) []Invoice {
+func (r *Reminder) Overdue(now time.Time) ([]Invoice, error) {
+	invoices, err := r.store.ListInvoices()
+	if err != nil && err.Error() != "no invoices found" {
+		return nil, err
+	}
 	var result []Invoice
-	for _, inv := range r.store.ListInvoices() {
+	for _, inv := range invoices {
 		if inv.DueDate.After(now) {
 			result = append(result, inv)
 		}
 	}
-	return result
+	return result, nil
 }

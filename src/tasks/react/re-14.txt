@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 interface Order {
   id: number;
@@ -9,6 +9,7 @@ interface Order {
 export function OrderDetails({ orderId }: { orderId: number }) {
   const [order, setOrder] = useState<Order | null>(null);
   const [error, setError] = useState(false);
+  const copied = useRef(false);
 
   useEffect(() => {
     fetch('/api/orders')
@@ -23,6 +24,10 @@ export function OrderDetails({ orderId }: { orderId: number }) {
   return (
     <div>
       <h2>Order {order.number}</h2>
+      <button onClick={() => navigator.clipboard.writeText(order.number).then(() => { copied.current = true; })}>
+        Copy number
+      </button>
+      {copied.current && <span>Copied!</span>}
       {order.status === 3 && <p>Shipped</p>}
       {order.status === 4 && <p>Delivered</p>}
       {order.status === 9 && <p>Cancelled</p>}

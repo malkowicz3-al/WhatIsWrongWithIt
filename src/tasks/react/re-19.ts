@@ -20,5 +20,11 @@ export default {
       hint: 'Czy „an” znajdzie „Anna”?',
       description: 'Logika: małymi literami zamieniane jest tylko zapytanie, a imię nie — „An” niczego nie znajdzie, a „an” nie dopasuje „Anna”. Porównuj u.name.toLowerCase().includes(query.toLowerCase()).',
     },
+    {
+      lines: [16, 22],
+      category: 'semantyka',
+      hint: 'Czy po wpisaniu pierwszej litery da się pisać dalej?',
+      description: 'Komponent zdefiniowany w komponencie: SearchInput to przy każdym renderze nowa funkcja, czyli dla Reacta nowy typ komponentu — po każdym znaku stary input jest odmontowywany i tworzony od nowa, więc traci fokus. Wstaw <input> bezpośrednio w JSX albo zdefiniuj SearchInput poza UserSearch i przekaż value/onChange w propsach.',
+    },
   ],
 } satisfies Task;

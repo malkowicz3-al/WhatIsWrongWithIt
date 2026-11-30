@@ -11,7 +11,7 @@ class LateFeeCalculator {
 
     fun fee(loan: Loan, today: LocalDate): BigDecimal {
         if (!isOverdue(loan, today)) return BigDecimal.ZERO
-        val days = ChronoUnit.DAYS.between(loan.dueDate, endOf(loan, today))
+        val days = ChronoUnit.DAYS.between(loan.dueDate, loan.returnedAt!!)
         return BigDecimal("0.50") * days.toBigDecimal()
     }
 

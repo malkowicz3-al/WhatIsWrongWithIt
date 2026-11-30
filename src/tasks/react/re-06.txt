@@ -2,8 +2,8 @@ import { useState } from 'react';
 
 type Tab = 'overview' | 'specs' | 'reviews';
 
-export function ProductTabs({ content }: { content: Record<Tab, string> }) {
-  const [active, setActive] = useState<Tab>('overview');
+export function ProductTabs({ content, activeTab }: { content: Record<Tab, string>; activeTab: Tab }) {
+  const [active, setActive] = useState(activeTab);
 
   return (
     <div>

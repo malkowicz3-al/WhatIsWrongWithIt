@@ -7,6 +7,12 @@ import (
 	"strings"
 )
 
+type Ticket struct {
+	Email   string `json:"email"`
+	Subject string `json:"subject"`
+	body    string `json:"body"`
+}
+
 type TicketHandler struct{ db *sql.DB }
 
 func (h *TicketHandler) Create(w http.ResponseWriter, r *http.Request) {
@@ -21,7 +27,7 @@ func (h *TicketHandler) Create(w http.ResponseWriter, r *http.Request) {
 	}
 	_, err := h.db.ExecContext(r.Context(),
 		"INSERT INTO tickets (email, subject, body, status) VALUES ($1, $2, $3, 'open')",
-		t.Email, t.Subject, t.Body)
+		t.Email, t.Subject, t.body)
 	if err != nil {
 		http.Error(w, "internal error", http.StatusInternalServerError)
 		return

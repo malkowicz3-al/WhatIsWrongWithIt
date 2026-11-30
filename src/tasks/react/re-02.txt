@@ -16,7 +16,7 @@ export function EditProfile({ userId, onSave }: { userId: number; onSave: (user:
       .then(r => (r.ok ? r.json() : Promise.reject(r.status)))
       .then((users: User[]) => setUser(users.find(u => u.id === userId) ?? null))
       .catch(() => setError(true));
-  }, [userId]);
+  }, []);
 
   const handleNameChange = (e: ChangeEvent<HTMLInputElement>) => setUser(u => u && { ...u, name: e.target.value });
   const handleEmailChange = (e: ChangeEvent<HTMLInputElement>) => setUser(u => u && { ...u, email: e.target.value });

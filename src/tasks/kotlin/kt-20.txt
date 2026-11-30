@@ -1,5 +1,6 @@
 import java.math.BigDecimal
 import java.time.LocalDate
+import kotlin.random.Random
 
 data class Coupon(val code: String, val percent: Int, val validUntil: LocalDate, val usesLeft: Int)
 
@@ -11,5 +12,11 @@ class CouponService {
         if (expired && usedUp) throw IllegalStateException("Coupon ${coupon.code} is not valid")
         val discount = total * coupon.percent.toBigDecimal() / BigDecimal(100)
         return total - discount
+    }
+
+    fun generateCode(): String = "SALE-" + Random(SEED).nextInt(100_000, 1_000_000)
+
+    companion object {
+        private const val SEED = 42
     }
 }

@@ -6,7 +6,13 @@ interface Settings {
   language: 'pl' | 'en';
 }
 
-export function SettingsPanel({ initial, onSave }: { initial: Settings; onSave: (s: Settings) => void }) {
+interface SettingsPanelProps {
+  initial: Settings;
+  onSave: (s: Settings) => void;
+  onCancel: () => void;
+}
+
+export function SettingsPanel({ initial, onSave, onCancel }: SettingsPanelProps) {
   const [d, setD] = useState(initial);
 
   function h(k: keyof Settings, v: Settings[keyof Settings]) {
@@ -26,6 +32,7 @@ export function SettingsPanel({ initial, onSave }: { initial: Settings; onSave: 
         <option value="en">English</option>
       </select>
       <button>Save</button>
+      <button onClick={onCancel}>Cancel</button>
     </form>
   );
 }

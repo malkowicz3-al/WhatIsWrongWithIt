@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react';
 import { Highlight, type PrismTheme } from 'prism-react-renderer';
-import { score } from '../score';
+import { hintArea, score } from '../score';
 import { LANGUAGES, type Task } from '../types';
 
 // Stonowany jasny theme: kolory składni nie konkurują z markerami stanu (niebieski, zielony, czerwony, pomarańczowy).
@@ -23,14 +23,17 @@ interface Props {
   checked: boolean;
   reveal?: boolean; // widok rekrutera: linie błędów widoczne przed sprawdzeniem
   focus?: number[];
+  hints?: number[];
   onToggle?: (line: number) => void;
 }
 
-export function CodeSheet({ task, selected, checked, reveal, focus = [], onToggle }: Props) {
+export function CodeSheet({ task, selected, checked, reveal, focus = [], hints = [], onToggle }: Props) {
   const { found, missed, falseAlarms } = score(task.bugs, selected);
   const linesOf = (idx: number[]) => new Set(idx.flatMap(i => task.bugs[i].lines));
   const hit = linesOf(found);
   const miss = linesOf(missed);
+  // Po sprawdzeniu wyniki mają pierwszeństwo przed podpowiedziami.
+  const area = checked ? new Set<number>() : hintArea(task.bugs, hints, task.code.split('\n').length);
   const toggle = checked ? undefined : onToggle;
   const interactive = !!toggle;
   let seq = 0;
@@ -46,7 +49,7 @@ export function CodeSheet({ task, selected, checked, reveal, focus = [], onToggl
                 ? hit.has(n) ? 'hit' : miss.has(n) ? 'miss' : falseAlarms.includes(n) ? 'false' : ''
                 : selected.includes(n) ? 'sel' : '';
               const cls = ['line', state && 'is-' + state, reveal && !checked && (hit.has(n) || miss.has(n)) && 'is-bug',
-                focus.includes(n) && 'is-focus', interactive && 'clickable'].filter(Boolean).join(' ');
+                area.has(n) && 'is-hint', focus.includes(n) && 'is-focus', interactive && 'clickable'].filter(Boolean).join(' ');
               const style = checked && state ? ({ '--i': seq++ } as CSSProperties) : undefined;
               const gutter = (
                 <>

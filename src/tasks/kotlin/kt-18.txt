@@ -1,4 +1,4 @@
-data class Product(val sku: String, val category: String, val stock: Int, val minStock: Int)
+data class Product(val sku: String, val category: String, val stock: Int, val minStock: Int, val discontinued: Boolean)
 
 interface ProductRepository {
     fun findAll(): List<Product>
@@ -18,6 +18,9 @@ class RestockService(private val products: ProductRepository) {
         products.findAll()
             .filter { it.category == category }
             .filter { it.stock < it.minStock }
-            .forEach { supplier.order(it.sku, it.minStock - it.stock) }
+            .forEach {
+                if (it.discontinued) return
+                supplier.order(it.sku, it.minStock - it.stock)
+            }
     }
 }

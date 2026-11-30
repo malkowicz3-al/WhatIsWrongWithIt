@@ -2,14 +2,15 @@ import java.math.BigDecimal
 
 open class Account(initial: BigDecimal) {
     var balance: BigDecimal = initial
-        private set
 
     open fun withdraw(amount: BigDecimal) {
+        require(amount > BigDecimal.ZERO) { "Amount must be positive" }
         require(amount <= balance) { "Insufficient funds" }
         balance -= amount
     }
 
     fun deposit(amount: BigDecimal) {
+        require(amount > BigDecimal.ZERO) { "Amount must be positive" }
         balance += amount
     }
 }

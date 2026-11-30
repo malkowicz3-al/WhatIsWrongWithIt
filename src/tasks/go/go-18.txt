@@ -5,6 +5,12 @@ type Entry struct {
 	AmountCents int64
 }
 
+type Ledger struct{ entries []Entry }
+
+func (l Ledger) Add(e Entry) {
+	l.entries = append(l.entries, e)
+}
+
 func Calc(l []Entry) (int64, int64) {
 	var a, b int64
 	for _, x := range l {

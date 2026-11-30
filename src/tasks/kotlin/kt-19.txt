@@ -11,6 +11,14 @@ class LatencyReport(private val logs: List<RequestLog>) {
         return result
     }
 
-    fun maxByEndpoint(): Map<String, Long> =
-        logs.groupBy { it.endpoint }.mapValues { (_, list) -> list.maxOf { it.durationMs } }
+    fun maxByEndpoint(): Map<String, Long> {
+        if (cachedMax.isEmpty()) {
+            cachedMax += logs.groupBy { it.endpoint }.mapValues { (_, list) -> list.maxOf { it.durationMs } }
+        }
+        return cachedMax
+    }
+
+    companion object {
+        private val cachedMax = mutableMapOf<String, Long>()
+    }
 }

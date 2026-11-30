@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 
 interface ModalProps {
   title: string;
@@ -18,12 +18,17 @@ export function Modal({ title, children, onClose, isDanger, isWarning, isSmall, 
     isSmall && 'modal--small',
     isLarge && 'modal--large',
   ].filter(Boolean).join(' ');
+  const closeRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    closeRef.current?.focus();
+  });
 
   return (
     <div role="dialog" aria-modal="true" aria-label={title} className={className}>
       <h2>{title}</h2>
       {children}
-      <button onClick={onClose}>Close</button>
+      <button ref={closeRef} onClick={onClose}>Close</button>
     </div>
   );
 }

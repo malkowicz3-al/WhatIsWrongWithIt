@@ -9,10 +9,16 @@ export default {
   code,
   bugs: [
     {
-      lines: [16],
+      lines: [15],
       category: 'Clean Code',
       hint: 'Jakie reguły decydują o tym, czy można się zarejestrować?',
       description: 'Clean Code: reguły walidacji z magicznymi liczbami wpisane wprost w JSX. Wynieś je do nazwanej funkcji isValid(email, password) poza komponentem (łatwej do przetestowania) ze stałymi MIN_PASSWORD_LENGTH, MAX_PASSWORD_LENGTH.',
+    },
+    {
+      lines: [7, 8],
+      category: 'semantyka',
+      hint: 'Co przeglądarka robi domyślnie po wysłaniu formularza?',
+      description: 'Brak preventDefault: handler onSubmit nie blokuje domyślnej akcji formularza, więc przeglądarka wysyła go „po staremu” i przeładowuje stronę — stan SPA przepada, a wywołanie onSubmit może zostać przerwane. Dodaj e.preventDefault() na początku handleSubmit.',
     },
   ],
 } satisfies Task;

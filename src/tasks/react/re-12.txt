@@ -19,7 +19,7 @@ export function Comments({ initial }: { initial: Comment[] }) {
   return (
     <div>
       <ul>
-        {comments.map(c => <li key={c.id}>{c.text}</li>)}
+        {comments.map(c => <li key={c.text}>{c.text}</li>)}
       </ul>
       <form onSubmit={handleSubmit}>
         <textarea aria-label="Comment" value={text} maxLength={280} onChange={e => setText(e.target.value)} />

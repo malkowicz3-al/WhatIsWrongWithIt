@@ -2,6 +2,7 @@ package booking
 
 import (
 	"errors"
+	"sync"
 	"time"
 )
 
@@ -12,9 +13,14 @@ type Booking struct {
 	From, To time.Time
 }
 
-type Service struct{ repo Repository }
+type Service struct {
+	mu   sync.Mutex
+	repo Repository
+}
 
-func (s *Service) Book(b Booking) error {
+func (s Service) Book(b Booking) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
 	existing, err := s.repo.ForRoom(b.RoomID)
 	if err != nil {
 		return err

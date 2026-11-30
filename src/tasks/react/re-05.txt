@@ -1,20 +1,21 @@
 import { useEffect, useState } from 'react';
 
 export function TemperatureConverter() {
-  const [celsius, setCelsius] = useState(20);
+  const [celsius, setCelsius] = useState('20');
   const [fahrenheit, setFahrenheit] = useState(68);
 
   useEffect(() => {
-    setFahrenheit(celsius * 9 / 5 + 32);
+    setFahrenheit(Number(celsius) * 9 / 5 + 32);
   }, [celsius]);
 
   return (
     <div>
       <label>
         Celsius
-        <input type="number" value={celsius} onChange={e => setCelsius(Number(e.target.value))} />
+        <input type="number" value={celsius} onChange={e => setCelsius(e.target.value)} />
       </label>
       <p>Fahrenheit: {fahrenheit.toFixed(1)}</p>
+      <p>Kelvin: {celsius + 273.15}</p>
     </div>
   );
 }

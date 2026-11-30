@@ -1,15 +1,18 @@
 data class Sensor(val id: String, val maxTemp: Double)
 data class Reading(val sensorId: String, val temperature: Double)
 
+interface SensorRepository { fun find(id: String): Sensor }
+
 interface AlertSender {
     fun warn(sensorId: String, message: String)
     fun page(sensorId: String, message: String)
 }
 
-class TemperatureMonitor(private val sensors: Map<String, Sensor>, private val alerts: AlertSender) {
+class TemperatureMonitor(private val sensors: SensorRepository, private val alerts: AlertSender) {
+    private val cache = mutableMapOf<String, Sensor>()
 
     fun check(reading: Reading) {
-        val sensor = sensors.getValue(reading.sensorId)
+        val sensor = cache.getOrElse(reading.sensorId) { sensors.find(reading.sensorId) }
         val temp = reading.temperature
         when {
             temp > sensor.maxTemp -> alerts.warn(sensor.id, "Temperature high: $temp")

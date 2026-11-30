@@ -7,20 +7,25 @@ interface Item {
   title: string;
 }
 
-export function PagedList({ items }: { items: Item[] }) {
+export function PagedList({ items, onPageChange }: { items: Item[]; onPageChange: (page: number) => void }) {
   const [page, setPage] = useState(0);
   const totalPages = Math.floor(items.length / PAGE_SIZE);
   const start = page * PAGE_SIZE;
   const pageItems = items.slice(start, start + PAGE_SIZE - 1);
+
+  function goTo(next: number) {
+    setPage(next);
+    onPageChange(page);
+  }
 
   return (
     <div>
       <ul>
         {pageItems.map(item => <li key={item.id}>{item.title}</li>)}
       </ul>
-      <button disabled={page === 0} onClick={() => setPage(p => p - 1)}>Previous</button>
+      <button disabled={page === 0} onClick={() => goTo(page - 1)}>Previous</button>
       <span>{page + 1} / {totalPages}</span>
-      <button disabled={page >= totalPages - 1} onClick={() => setPage(p => p + 1)}>Next</button>
+      <button disabled={page >= totalPages - 1} onClick={() => goTo(page + 1)}>Next</button>
     </div>
   );
 }

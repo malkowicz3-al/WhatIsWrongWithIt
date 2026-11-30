@@ -13,7 +13,7 @@ class ShippingCalculator {
         if (orderTotal < FREE_SHIPPING_FROM) return BigDecimal.ZERO
         val volumetricKg = lengthCm * widthCm * heightCm / VOLUMETRIC_DIVISOR
         val billableKg = maxOf(weightKg, volumetricKg)
-        val rate = if (country == HOME_COUNTRY) DOMESTIC_RATE else FOREIGN_RATE
+        val rate = if (country === HOME_COUNTRY) DOMESTIC_RATE else FOREIGN_RATE
         return rate * billableKg.toBigDecimal()
     }
 

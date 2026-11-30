@@ -18,4 +18,8 @@ class NotificationDispatcher(
             else -> throw IllegalArgumentException("Unknown channel: ${n.channel}")
         }
     }
+
+    fun dispatchAll(batch: List<Notification>) {
+        batch.asSequence().map { dispatch(it) }
+    }
 }

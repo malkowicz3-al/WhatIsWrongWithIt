@@ -9,10 +9,16 @@ export default {
   code,
   bugs: [
     {
-      lines: [14, 15, 16, 19, 20, 21, 24, 25, 26],
+      lines: [13, 14, 15, 19, 20, 21, 24, 25, 26],
       category: 'DRY',
       hint: 'Ile razy powtarza się ta sama obsługa błędu?',
       description: 'DRY: identyczny blok "wypisz błąd i os.Exit(1)" powtórzony trzy razy. Przenieś logikę do func run() error, która po prostu zwraca błędy, a w main zostaw jedno: if err := run(); err != nil { fmt.Fprintf(...); os.Exit(1) }.',
+    },
+    {
+      lines: [12, 17],
+      category: 'semantyka',
+      hint: 'Kiedy flaga -config ma już wartość z linii poleceń?',
+      description: 'Odczyt flagi przed flag.Parse(): *configPath w momencie LoadConfig to zawsze wartość domyślna "import.yaml", więc -config jest ignorowane. Wywołaj flag.Parse() zaraz po zdefiniowaniu flag, przed ich odczytem.',
     },
   ],
 } satisfies Task;

@@ -1,8 +1,15 @@
 package events
 
-import "errors"
+import (
+	"database/sql"
+	"errors"
+)
 
 var ErrInvalidRegistration = errors.New("invalid registration")
+
+type Repository interface {
+	Save(a Attendee) (sql.Result, error)
+}
 
 type Registrations struct{ repo Repository }
 
@@ -10,10 +17,11 @@ func (r *Registrations) Register(eventID int, firstName, lastName, email, phone,
 	if email != "" {
 		if firstName != "" {
 			if lastName != "" {
-				return r.repo.Save(Attendee{
+				_, err := r.repo.Save(Attendee{
 					EventID: eventID, FirstName: firstName, LastName: lastName,
 					Email: email, Phone: phone, Company: company,
 				})
+				return err
 			}
 		}
 	}

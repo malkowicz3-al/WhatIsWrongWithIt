@@ -8,6 +8,14 @@ type Item struct {
 
 type Cart struct{ Items []Item }
 
+func (c *Cart) SetQuantity(sku string, qty int) {
+	for _, it := range c.Items {
+		if it.SKU == sku {
+			it.Quantity = qty
+		}
+	}
+}
+
 func (c *Cart) TotalCents() int64 {
 	var total int64
 	for _, it := range c.Items {

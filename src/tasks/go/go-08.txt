@@ -15,10 +15,10 @@ type Repo struct{ db *sql.DB }
 
 func (r *Repo) ByCategory(ctx context.Context, category string) ([]Product, error) {
 	rows, err := r.db.QueryContext(ctx, "SELECT id, name, category FROM products")
+	defer rows.Close()
 	if err != nil {
 		return nil, err
 	}
-	defer rows.Close()
 	var result []Product
 	for rows.Next() {
 		var p Product

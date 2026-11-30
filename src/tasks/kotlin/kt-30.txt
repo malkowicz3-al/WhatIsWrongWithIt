@@ -1,6 +1,6 @@
 data class Product(val name: String, val priceCents: Int, val tags: Set<String>)
 
-class Catalog(private val products: List<Product>) {
+class Catalog(private val products: MutableList<Product>) {
 
     fun cheapestWithTag(tag: String): Product? {
         var result: Product? = null
@@ -15,4 +15,10 @@ class Catalog(private val products: List<Product>) {
     }
 
     fun names(): List<String> = products.map { it.name }.sorted()
+
+    fun removeTagged(tag: String) {
+        for (p in products) {
+            if (tag in p.tags) products.remove(p)
+        }
+    }
 }

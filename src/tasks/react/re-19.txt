@@ -13,9 +13,13 @@ export function UserSearch({ users }: { users: User[] }) {
     setResults(users.filter(u => u.name.includes(query.toLowerCase())));
   }, [users, query]);
 
+  const SearchInput = () => (
+    <input value={query} onChange={e => setQuery(e.target.value)} placeholder="Find user" />
+  );
+
   return (
     <div>
-      <input value={query} onChange={e => setQuery(e.target.value)} placeholder="Find user" />
+      <SearchInput />
       <ul>
         {results.map(u => <li key={u.id}>{u.name}</li>)}
       </ul>

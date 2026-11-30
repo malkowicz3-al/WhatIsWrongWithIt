@@ -14,5 +14,11 @@ export default {
       hint: 'Czym różnią się oba efekty?',
       description: 'DRY: dwa skopiowane efekty różnią się tylko adresem i setterem. Wydziel hook useFetch<T>(url) zwracający { data, error } i wywołaj go dwa razy.',
     },
+    {
+      lines: [32],
+      category: 'semantyka',
+      hint: 'Co zwraca join() dla tablicy obiektów?',
+      description: 'join() na obiektach: tags to tablica obiektów { id, name }, a join wywołuje na każdym toString(), więc zamiast nazw wyświetli się „[object Object], [object Object]”. Wybierz pole przed złączeniem: tags.map(t => t.name).join(\', \').',
+    },
   ],
 } satisfies Task;

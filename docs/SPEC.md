@@ -7,16 +7,17 @@ i mówi, gdzie są. Rekruter w drugim oknie widzi wszystkie błędy z opisami.
 
 1. **Stack:** React + Vite + TypeScript, statyczna SPA, bez backendu i bazy. Podświetlanie składni: `prism-react-renderer` (renderuje linia po linii). Testy: Vitest.
 2. **Dwa okna tej samej przeglądarki:**
-   - **Okno kandydata** — rekruter je udostępnia na ekranie. Kod z numerami linii, zero podpowiedzi. Rekruter klika linie, które wskazuje kandydat (kandydat dyktuje).
+   - **Okno kandydata** — rekruter je udostępnia na ekranie. Nad kodem tytuł i `summary` zadania (bez kategorii, hintów, opisów błędów). Kod z numerami linii. Rekruter klika linie, które wskazuje kandydat (kandydat dyktuje).
    - **Okno rekrutera** — otwierane tym samym kluczem zestawu. Wszystkie błędy podświetlone, przy każdym `hint` (do nakierowania) i `description` (co poprawić), plus `summary` zadania („co ten kod robi”).
    - Synchronizacja na żywo przez `BroadcastChannel`: zaznaczone linie, bieżące zadanie, stan sprawdzenia. Okno rekrutera tylko odzwierciedla (może też nawigować — nawigacja synchronizuje się w obie strony).
 3. **Ekran startowy:** wybór JEDNEGO języka (Kotlin / Go / React) + liczba zadań X → losowanie bez powtórzeń → klucz zestawu. Drugie pole: wpisz klucz → otwórz jako rekruter (albo jako kandydat).
 4. **Klucz zestawu** = lista ID zadań, np. `kt-03.kt-07.kt-12`; działa też w URL (np. `#/candidate/kt-03.kt-07` i `#/recruiter/kt-03.kt-07`). Nieznane ID → czytelny błąd.
 5. **Zaznaczanie:** całe linie, klik w linię/numer przełącza zaznaczenie. Błąd trafiony, jeśli zaznaczono którąkolwiek z jego linii.
 6. **„Sprawdź”** (w oknie kandydata): kolory — trafione zielone, pominięte czerwone, fałszywe alarmy pomarańczowe; licznik „3/4 znalezione”; pokazują się opisy błędów. Po sprawdzeniu zadanie zablokowane; „Resetuj zadanie” czyści zaznaczenia i sprawdzenie.
-7. **Nawigacja:** jedno zadanie na ekranie, poprzednie/następne, postęp „2/5”, na końcu podsumowanie wszystkich zadań (wynik każdego).
-8. **Język:** UI i opisy po polsku; kod i komentarze w kodzie po angielsku.
-9. **Poza zakresem:** zestawy wielojęzyczne, C++/Python (później — model danych ma to umożliwiać przez samo dodanie plików), timer, logowanie, zapis wyników, historia.
+7. **Podpowiedź wizualna:** w panelu rekrutera przy każdym błędzie przełącznik „Podpowiedz” / „Ukryj podpowiedź”. U kandydata podświetla się okolica błędu (linie min−2..max+2, przycięte do kodu) ciepłym żółtym tłem — bez wskazania dokładnej linii i bez treści hinta; kilka podpowiedzi = suma obszarów. Po „Sprawdź” podświetlenie znika, przełącznik też. Licznik i podsumowanie: „2/3 znalezione, 1 z podpowiedzią” (znaleziony błąd, którego podpowiedź była aktywna). Reset zadania czyści podpowiedzi.
+8. **Nawigacja:** jedno zadanie na ekranie, poprzednie/następne, postęp „2/5”, na końcu podsumowanie wszystkich zadań (wynik każdego).
+9. **Język:** UI i opisy po polsku; kod i komentarze w kodzie po angielsku.
+10. **Poza zakresem:** zestawy wielojęzyczne, C++/Python (później — model danych ma to umożliwiać przez samo dodanie plików), timer, logowanie, zapis wyników, historia.
 
 ## Model danych zadania
 
@@ -65,6 +66,7 @@ Główne zadanie interfejsu: **kod czytelny na udostępnionym ekranie** i **niem
 - `--surface` #FFFFFF — arkusz z kodem
 - `--ink` #1B1D21 — tekst, `--muted` #6A717D
 - `--accent` #2F5BEA — zaznaczenie linii (marker w marginesie + delikatne tło linii ~8% alfa)
+- `--hint` #F5C400 — okolica podpowiedzi (samo tło, bez paska i markera)
 - Stany po sprawdzeniu: trafiony #17A05D, pominięty #E5484D, fałszywy alarm #F2994A (tła linii w niskiej alfa, marker pełny)
 - Okno rekrutera: pasek górny ciemny grafitowy #24272D z białym tekstem „Widok rekrutera” — od razu widać, którego okna NIE udostępniać. Okno kandydata ma jasny, półprzezroczysty pasek.
 

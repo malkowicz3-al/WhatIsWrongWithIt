@@ -17,9 +17,7 @@ func (s *Sender) SendIssue(ctx context.Context, issue Issue) error {
 			continue
 		}
 		body := RenderIssue(issue)
-		if err := s.mailer.Send(ctx, u.Email, issue.Subject, body); err != nil {
-			return err
-		}
+		go s.mailer.Send(ctx, u.Email, issue.Subject, body)
 	}
 	return nil
 }

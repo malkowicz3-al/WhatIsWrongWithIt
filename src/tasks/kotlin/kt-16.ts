@@ -20,5 +20,11 @@ export default {
       hint: 'Co oznacza 0.50?',
       description: 'Magiczna liczba: stawka za dzień zwłoki jest wpisana w kod. Wynieś ją do stałej FEE_PER_DAY (albo parametru konstruktora, jeśli ma być konfigurowalna).',
     },
+    {
+      lines: [14],
+      category: 'semantyka',
+      hint: 'Co, jeśli książka nie została jeszcze oddana?',
+      description: 'Błędne użycie null-safety: returnedAt!! rzuca NullPointerException dla książki jeszcze nieoddanej — a to typowy przypadek przetrzymania. Typ LocalDate? i endOf już to obsługują; użyj endOf(loan, today) zamiast !!.',
+    },
   ],
 } satisfies Task;

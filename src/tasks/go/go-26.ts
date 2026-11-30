@@ -20,5 +20,11 @@ export default {
       hint: 'Czy treść zależy od odbiorcy?',
       description: 'RenderIssue(issue) liczone od nowa dla każdego odbiorcy, choć wynik jest za każdym razem taki sam. Wyrenderuj body raz przed pętlą.',
     },
+    {
+      lines: [20],
+      category: 'semantyka',
+      hint: 'Kiedy SendIssue zwraca nil i co z błędami wysyłki?',
+      description: 'Gorutyna „odpal i zapomnij”: SendIssue wraca zanim maile zostaną wysłane, błędy Send giną, a ctx może zostać anulowany w trakcie wysyłki. Wysyłaj synchronicznie z obsługą błędu albo użyj errgroup.Group (g.Go + g.Wait) z limitem równoległości.',
+    },
   ],
 } satisfies Task;

@@ -7,14 +7,19 @@ import (
 
 var ErrMissingUser = errors.New("missing user id")
 
-type Logger struct{ store EventStore }
+type EventStore interface {
+	Append(e Event) error
+	DeleteBefore(t time.Time) error
+}
+
+type Logger struct{ EventStore }
 
 func (l *Logger) Record(userID, action string) error {
 	if userID == "" {
 		return ErrMissingUser
 	} else {
 		event := Event{UserID: userID, Action: action, At: time.Now()}
-		_ = l.store.Append(event)
+		_ = l.Append(event)
 		return nil
 	}
 }

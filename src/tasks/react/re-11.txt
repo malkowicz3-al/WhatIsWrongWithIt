@@ -16,7 +16,7 @@ export function CustomerTable({ customers, orders }: { customers: Customer[]; or
         <tr><th>Customer</th><th>Orders</th><th>Spent</th></tr>
       </thead>
       <tbody>
-        {customers.map(c => (
+        {customers.sort((a, b) => a.name.localeCompare(b.name)).map(c => (
           <tr key={c.id}>
             <td>{c.name}</td>
             <td>{orders.filter(o => o.customerId === c.id).length}</td>

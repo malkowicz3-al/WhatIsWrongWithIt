@@ -1,4 +1,5 @@
 import java.math.BigDecimal
+import java.math.RoundingMode
 
 data class Item(val price: BigDecimal, val qty: Int)
 data class Order(val id: Long, val customerType: String, val items: List<Item>)
@@ -18,6 +19,8 @@ class OrderPricing(private val repo: OrderRepository) {
             "GOLD" -> BigDecimal("0.15")
             else -> BigDecimal.ZERO
         }
-        return sum - sum * discount
+        val total = sum - sum * discount
+        total.setScale(2, RoundingMode.HALF_UP)
+        return total
     }
 }
